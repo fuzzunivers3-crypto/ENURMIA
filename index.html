@@ -79,7 +79,11 @@
     font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
     color:var(--quirofano); margin-left:6px;
   }
-  .plan__precio{ font-size:16px; font-weight:800; white-space:nowrap; }
+  .plan__precio{ font-size:16px; font-weight:800; white-space:nowrap; text-align:right; }
+  .plan__precio s{ display:block; font-size:11.5px; font-weight:600; opacity:.5; }
+  .plan__tit{ display:flex; align-items:center; flex-wrap:wrap; gap:0 6px; }
+  .plan__tit b{ margin-left:0; }
+  .plan__nom b.plan__desc{ color:#fff; background:var(--sangria-vivo); padding:2px 6px; border-radius:6px; letter-spacing:.02em; }
   .plan--gratis{ border-color:var(--quirofano); background:var(--quirofano-luz); }
   .plan--gratis:hover{ border-color:var(--quirofano); }
   .plan--mejor{ border-color:var(--sangria-vivo); }
@@ -468,21 +472,29 @@
     unirm: { mensual:250, trimestral:700,  semestral:1200, anual:2000 }
   };
   const MESES_PLAN = { mensual:1, trimestral:3, semestral:6, anual:12 };
+  /* Descuento sobre el precio de lista (oct 2026: 20 % en el plan anual,
+     ENURMIA y UNIRMIA). El precio que se muestra, se manda por WhatsApp
+     y se cobra es el ya rebajado; el de lista sale tachado al lado. */
+  const DESCUENTO = { anual:0.20 };
+  const precioFinal = (precios, id) => Math.round(precios[id] * (1 - (DESCUENTO[id] || 0)));
 
   function pintarPlanes(){
     const precios = PRECIOS[programa] || PRECIOS.enurm;
     const base = precios.mensual;
     $('#planesPago').innerHTML = ['mensual','trimestral','semestral','anual'].map(id => {
-      const precio = precios[id], meses = MESES_PLAN[id];
+      const lista = precios[id], precio = precioFinal(precios, id), meses = MESES_PLAN[id];
+      const desc = DESCUENTO[id] ? Math.round(DESCUENTO[id] * 100) : 0;
       const porMes = Math.round(precio / meses);
       const ahorra = base * meses - precio;
       const mejor = id === 'anual';
       const nota = 'RD$' + porMes + ' al mes' + (ahorra > 0 ? ' · ahorras RD$' + ahorra.toLocaleString('es-DO') : '');
       return '<button type="button" class="plan' + (mejor ? ' plan--mejor' : '') +
         '" data-plan="' + id + '" data-meses="' + meses + '" data-precio="' + precio + '">' +
-        '<span class="plan__nom">' + esc(NOMBRE_PLAN[id]) + (mejor ? ' <b>mejor precio</b>' : '') +
+        '<span class="plan__nom"><span class="plan__tit">' + esc(NOMBRE_PLAN[id]) + (mejor ? ' <b>mejor precio</b>' : '') +
+        (desc ? ' <b class="plan__desc">−' + desc + '%</b>' : '') + '</span>' +
         '<small>' + nota + '</small></span>' +
-        '<span class="plan__precio">RD$' + precio.toLocaleString('es-DO') + '</span></button>';
+        '<span class="plan__precio">' + (desc ? '<s>RD$' + lista.toLocaleString('es-DO') + '</s>' : '') +
+        'RD$' + precio.toLocaleString('es-DO') + '</span></button>';
     }).join('');
   }
 

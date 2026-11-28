@@ -317,14 +317,14 @@ window.Admin = (function () {
       { id:'mensual',    meses:1,  nombre:'1 mes',    precio:450  },
       { id:'trimestral', meses:3,  nombre:'3 meses',  precio:1200 },
       { id:'semestral',  meses:6,  nombre:'6 meses',  precio:2500 },
-      { id:'anual',      meses:12, nombre:'12 meses', precio:4000 },
+      { id:'anual',      meses:12, nombre:'12 meses (−20 %)', precio:3200 },
       { id:'cortesia',   meses:1,  nombre:'Cortesía (1 mes)', precio:0 }
     ],
     unirm: [
       { id:'mensual',    meses:1,  nombre:'1 mes',    precio:250  },
       { id:'trimestral', meses:3,  nombre:'3 meses',  precio:700  },
       { id:'semestral',  meses:6,  nombre:'6 meses',  precio:1200 },
-      { id:'anual',      meses:12, nombre:'12 meses', precio:2000 },
+      { id:'anual',      meses:12, nombre:'12 meses (−20 %)', precio:1600 },
       { id:'cortesia',   meses:1,  nombre:'Cortesía (1 mes)', precio:0 }
     ]
   };
