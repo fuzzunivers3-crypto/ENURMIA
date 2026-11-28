@@ -117,6 +117,21 @@ window.App = (function () {
     const ruta = RUTAS.find(r => r.id === id)
       || (PANTALLAS[id] ? Object.assign({ id }, PANTALLAS[id]) : RUTAS[0]);
     cerrarMas();
+    if (window.Sesion && Sesion.enCurso && Sesion.enCurso()){
+      if (document.querySelector('.velo')) return;
+      UI.modal('<h3 style="font-size:21px;margin-bottom:10px">¿Dejar la sesión a medias?</h3>' +
+        '<p class="muted">Si sales ahora, lo que te falta por responder se pierde y el simulacro no se califica.</p>' +
+        '<div class="row" style="margin-top:20px;gap:9px">' +
+        '<button class="btn btn--fantasma grow" id="irSeguir">Seguir aquí</button>' +
+        '<button class="btn grow" id="irSalir">Salir</button></div>');
+      document.getElementById('irSeguir').onclick = () => document.querySelector('.velo').remove();
+      document.getElementById('irSalir').onclick = () => {
+        document.querySelector('.velo').remove();
+        Sesion.salir();
+        ir(id, param);
+      };
+      return;
+    }
     if (window.Sesion) Sesion.salir();
     if (window.Flashcards) Flashcards.salir();
     if (window.Duelo) Duelo.salir();
@@ -410,6 +425,15 @@ window.App = (function () {
     if (window.Material) try { Material.sembrar(); } catch (e) {}
     Almacen.tocarRacha();
     armazon();
+    /* La app carga ~330 archivos de datos. Con mala señal alguno puede no
+       llegar y la pantalla que lo usa quedaba rota sin explicacion. Si
+       falta alguno de los grandes se avisa para recargar. */
+    const faltan = ['BANCO','TEMARIO','APUNTES','TARJETAS','CASOS','CALCULOS','TUBOS','PRUEBAS','EMERGENCIAS','CRONICAS']
+      .filter(k => !window[k] || (Array.isArray(window[k]) && !window[k].length));
+    if (faltan.length) {
+      console.warn('Datos sin cargar:', faltan.join(', '));
+      UI.tostada('Parte del contenido no terminó de cargar. Recarga la página con buena conexión.', 'mal');
+    }
     vigilarSincronizacion();
     comprobarRol();
     comprobarMembresia();
@@ -418,7 +442,9 @@ window.App = (function () {
 
     // atajos de teclado
     document.addEventListener('keydown', e => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;   // Ctrl+1 es cambiar de pestaña, no de pantalla
+      if (document.querySelector('.velo')) return;       // con un aviso abierto, las teclas no tocan lo de detras
       const mapa = { '1':'inicio','2':'estudiar','3':'temario','4':'entrenar','5':'simulacro','6':'clinica','7':'flashcards','8':'progreso' };
       if (mapa[e.key]) ir(mapa[e.key]);
       if (/^[a-dA-D]$/.test(e.key)){
@@ -426,7 +452,8 @@ window.App = (function () {
         const op = UI.$$('.opcion')[k];
         if (op && !op.disabled) op.click();
       }
-      if (e.key === 'Enter'){
+      // Enter sobre un boton ya lo pulsa el navegador: no pulsar ademas Confirmar
+      if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A'){
         const c = document.getElementById('btnConfirmar') || document.getElementById('btnSiguiente');
         if (c && !c.disabled) c.click();
       }

@@ -92,7 +92,9 @@ window.Vistas = (function () {
           '<div class="rejilla rejilla--2">' +
             atajo('🧠', 'Entrenar', 'Preguntas con explicación completa', 'entrenar', 'card--rosa') +
             atajo('📝', 'Simulacro', 'Con reloj, sin ayudas', 'simulacro', 'card--suero') +
-            atajo('🩺', 'Clínica', 'Casos y pacientes virtuales', 'clinica', 'card--verde') +
+            (Almacen.programa() === 'unirm'
+              ? atajo('🧬', 'Casos', 'Casos prácticos paso a paso', 'casos', 'card--verde')
+              : atajo('🩺', 'Clínica', 'Casos y pacientes virtuales', 'clinica', 'card--verde')) +
             atajo('⚔️', 'Desafío', 'Difíciles contra reloj', 'desafio', 'card--yodo') +
           '</div>' +
         '</div>' +
@@ -1035,7 +1037,11 @@ window.Vistas = (function () {
         App.ir('inicio');
       };
     };
-    document.getElementById('btnSalirCuenta').onclick = () => { Almacen.salir(); location.href = 'index.html'; };
+    document.getElementById('btnSalirCuenta').onclick = async (ev) => {
+      const b = ev.currentTarget; b.disabled = true; b.textContent = 'Guardando y saliendo…';
+      await Almacen.salir();
+      location.href = 'index.html';
+    };
   }
 
   /* Estado de la suscripcion del propio estudiante. Se consulta al

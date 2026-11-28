@@ -97,7 +97,8 @@ Deno.serve(async (req) => {
 
   const programa = cuerpo.programa === 'unirm' ? 'unirm' : 'enurm';
   const tipo = cuerpo.tipo === 'recomendacion' ? 'recomendacion' : 'problema';
-  const asunto = String(cuerpo.asunto || '').trim().slice(0, MAX_ASUNTO);
+  // sin saltos de linea: el asunto va a la cabecera Subject del correo
+  const asunto = String(cuerpo.asunto || '').replace(/\s+/g, ' ').trim().slice(0, MAX_ASUNTO);
   const mensaje = String(cuerpo.mensaje || '').trim().slice(0, MAX_MENSAJE);
 
   if (!asunto) return json({ error: 'sin-asunto' }, 400);

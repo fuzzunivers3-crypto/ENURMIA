@@ -592,11 +592,14 @@ window.Admin = (function () {
       '<div id="mAviso"></div>'
     );
 
+    /* Todo en fechas de calendario AAAA-MM-DD (UTC a mediodia para que
+       ningun cambio de hora mueva el dia): el campo es un DATE. */
+    const hoyTxt = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
     UI.$$('[data-sumar]').forEach(b => b.onclick = () => {
-      const base = document.getElementById('mVence').value
-        ? new Date(document.getElementById('mVence').value) : hoy;
-      const desde = base.getTime() > Date.now() ? base : hoy;
-      const d = new Date(desde.getTime() + Number(b.dataset.sumar) * 86400000);
+      const actualTxt = document.getElementById('mVence').value;
+      const desdeTxt = actualTxt && actualTxt > hoyTxt ? actualTxt : hoyTxt;
+      const d = new Date(desdeTxt + 'T12:00:00Z');
+      d.setUTCDate(d.getUTCDate() + Number(b.dataset.sumar));
       document.getElementById('mVence').value = d.toISOString().slice(0,10);
       document.getElementById('mEstado').value = 'activa';
     });
@@ -608,7 +611,11 @@ window.Admin = (function () {
       const cambios = {
         plan: document.getElementById('mPlan').value,
         estado: document.getElementById('mEstado').value,
-        vence: venceTxt ? new Date(venceTxt + 'T23:59:59').toISOString() : null,
+        /* Se manda la fecha tal cual. Antes iba como 23:59:59 hora local
+           pasada a UTC, que en RD cae al dia SIGUIENTE: cada vez que el
+           admin guardaba la ficha, aunque no tocara la fecha, la
+           membresia ganaba un dia. */
+        vence: venceTxt || null,
         notas: document.getElementById('mNotas').value || null
       };
       const avisar = document.getElementById('mAvisar').checked;

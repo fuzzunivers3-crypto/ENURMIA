@@ -262,6 +262,22 @@
         <div id="avisoCrear"></div>
       </form>
 
+      <!-- CONTRASEÑA NUEVA: solo al volver del enlace de "Olvidé mi contraseña" -->
+      <form id="formNueva" class="hidden" autocomplete="on">
+        <h2>Pon tu contraseña nueva</h2>
+        <p>Abriste el enlace de recuperación. Escribe la contraseña que usarás a partir de ahora.</p>
+        <div class="campo">
+          <label for="p4">Contraseña nueva</label>
+          <input id="p4" type="password" placeholder="mínimo 6 caracteres" autocomplete="new-password" required>
+        </div>
+        <div class="campo">
+          <label for="p5">Repítela</label>
+          <input id="p5" type="password" placeholder="otra vez" autocomplete="new-password" required>
+        </div>
+        <button class="btn btn--lg btn--ancho" type="submit">Guardar y entrar</button>
+        <div id="avisoNueva"></div>
+      </form>
+
       <p class="nota-privacidad" id="notaPrivacidadPie">
         Tu cuenta la gestiona <b>Supabase</b> y tu progreso se guarda en la nube, cifrado en tránsito y
         visible solo para ti: la base de datos tiene una regla que impide que nadie lea la fila de otro.
@@ -372,6 +388,10 @@
      el mismo. Sin esto, el enlace devolvia aqui en silencio, sin decir
      nada, y era facil de confundir con que el registro no sirvio. */
   const veniaDeConfirmarCorreo = /type=signup/.test(location.hash) || /type=signup/.test(location.search);
+  /* Lo mismo con el enlace de "Olvidé mi contraseña": vuelve con
+     type=recovery y una sesion temporal con la que se fija la nueva. */
+  const veniaDeRecuperar = /type=recovery/.test(location.hash) || /type=recovery/.test(location.search);
+
   /* Igual con Google: al salir hacia Google se deja una marca con el
      programa elegido, y al volver se lee aqui. Si Google devolvio un error
      (el estudiante cancelo, por ejemplo) viene en la URL como error=... */
@@ -396,6 +416,7 @@
     tCrear.classList.toggle('on', !entrar);
     fEntrar.classList.toggle('hidden', !entrar);
     fCrear.classList.toggle('hidden', entrar);
+    $('#formNueva').classList.add('hidden');
   }
   tEntrar.onclick = () => pestana('entrar');
   tCrear.onclick  = () => pestana('crear');
@@ -774,11 +795,36 @@
     const correo = $('#u1').value.trim().toLowerCase();
     if (!/.+@.+\..+/.test(correo)) return aviso($('#avisoEntrar'), 'Escribe arriba tu correo y vuelve a pulsar.');
     if (!hayNube) return aviso($('#avisoEntrar'), 'Necesitas conexión para recuperar la contraseña.');
-    const r = await Nube.recuperar(correo);
+    const r = await Nube.recuperar(correo, location.origin + location.pathname);
     aviso($('#avisoEntrar'), r.ok
-      ? 'Te enviamos un enlace a <b>' + correo + '</b> para poner una contraseña nueva.'
-      : r.error, r.ok);
+      ? 'Te enviamos un enlace a <b>' + esc(correo) + '</b> para poner una contraseña nueva.'
+      : esc(r.error), r.ok);
   };
+
+  /* ---------- contraseña nueva (vuelta del enlace de recuperacion) ---------- */
+  if (veniaDeRecuperar){
+    fEntrar.classList.add('hidden'); fCrear.classList.add('hidden');
+    $('#formNueva').classList.remove('hidden');
+    $('#formNueva').onsubmit = async e => {
+      e.preventDefault();
+      const f = $('#formNueva');
+      const c1 = $('#p4').value, c2 = $('#p5').value;
+      if (c1.length < 6) return aviso($('#avisoNueva'), 'La contraseña necesita al menos 6 caracteres.');
+      if (c1 !== c2)     return aviso($('#avisoNueva'), 'Las dos contraseñas no coinciden.');
+      if (!hayNube)      return aviso($('#avisoNueva'), 'Necesitas conexión para cambiar la contraseña.');
+      ocupado(f, true, 'Guardando…');
+      const u = await Nube.usuario();
+      if (!u){ ocupado(f, false); return aviso($('#avisoNueva'), 'El enlace caducó o ya se usó. Pide otro desde “Olvidé mi contraseña”.'); }
+      const r = await Nube.nuevaClave(c1);
+      if (!r.ok){ ocupado(f, false); return aviso($('#avisoNueva'), esc(r.error)); }
+      history.replaceState(null, '', location.pathname);
+      const msg = await sincronizarAlEntrar(u, u.email);
+      ocupado(f, false);
+      const sus = await Nube.miSuscripcion();
+      if (!sus) return verPlanes();
+      pasar($('#avisoNueva'), '✅ Contraseña cambiada. ' + msg);
+    };
+  }
 
   /* ---------- salida de emergencia: cuenta local sin conexion ---------- */
   $('#modoLocal').onclick = ev => {
@@ -823,7 +869,7 @@
   }
 
   // si ya hay sesion abierta, pasar directo
-  if (Almacen.sesion() && !volviaDeGoogle) location.replace('app.html');
+  if (Almacen.sesion() && !volviaDeGoogle && !veniaDeRecuperar) location.replace('app.html');
 })();
 </script>
 </body>

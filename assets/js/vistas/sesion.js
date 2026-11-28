@@ -46,6 +46,13 @@ window.Sesion = (function () {
     S = null;
   }
 
+  /* Hay una sesion empezada y sin terminar. App.ir() lo pregunta antes de
+     cambiar de pantalla: un clic en el menu o una tecla de atajo (1-8)
+     borraba sin avisar un simulacro de 100 preguntas a medias. */
+  function enCurso(){
+    return !!(S && !S.terminada && S.respuestas.length > 0 && S.respuestas.length < S.preguntas.length);
+  }
+
   /* ============================================================
      RELOJ
      ============================================================ */
@@ -534,6 +541,7 @@ window.Sesion = (function () {
 
   function terminar(porTiempo){
     detenerReloj();
+    S.terminada = true;
     const res = S.respuestas;
     const ok = res.filter(x => x.ok).length;
     const total = res.length || 1;
@@ -621,7 +629,15 @@ window.Sesion = (function () {
         (porTiempo ? '<div class="aviso" style="margin-bottom:16px">Se agotó el tiempo. Se calificó lo respondido.</div>' : '') +
         '<div class="encabezado"><p class="eyebrow">' + esc(S.titulo) + '</p>' +
         '<h1>' + pct + '% de precisión</h1>' +
-        '<p>' + ok + ' correctas de ' + res.length + ' respondidas · ' + UI.reloj(duracion) + ' en total. ' + nota + '</p></div>' +
+        '<p>' + ok + ' correctas de ' + res.length + ' respondidas · ' + UI.reloj(duracion) + ' en total. ' + nota + '</p>' +
+        /* En el ENURM lo que no se responde vale 0: la precision sobre lo
+           respondido no es la nota. Si quedaron preguntas sin contestar se
+           ensena tambien la nota real sobre el total. */
+        ((S.modo === 'examen' || S.modo === 'simulacro') && res.length < S.preguntas.length
+          ? '<p style="margin-top:6px"><b>Nota tipo ENURM: ' + ok + ' de ' + S.preguntas.length + ' (' +
+            Math.round(ok / S.preguntas.length * 100) + '%)</b> · las ' + (S.preguntas.length - res.length) + ' sin responder cuentan como 0.</p>'
+          : '') +
+        '</div>' +
         extra +
         remateArturo(pct) +
         '<div class="rejilla rejilla--3" style="margin-bottom:18px">' +
@@ -694,5 +710,5 @@ window.Sesion = (function () {
     engancharReexplicar();
   }
 
-  return { iniciar, salir, revisarPregunta };
+  return { iniciar, salir, enCurso, revisarPregunta };
 })();

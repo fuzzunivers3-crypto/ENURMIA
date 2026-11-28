@@ -667,7 +667,7 @@ titulo('Arturo');
 
 cargar('assets/js/arturo.js');
 
-igual(Arturo.NOMBRE, 'Arturo', 'el profesor se llama Arturo');
+igual(Arturo.nombre(), 'Arturo', 'el profesor se llama Arturo');
 
 /* Todos los estados posibles dan una frase y un titulo. */
 const estados = [];
@@ -880,7 +880,8 @@ ok(peorPeso <= 6144, 'la pregunta mas pesada cabe en 6 KB (' + peorId + ': ' + p
 
 /* 6. La llave distingue dos distractores de la misma pregunta. */
 ok(ArturoIA.clave('TE-012', 1) !== ArturoIA.clave('TE-012', 2), 'dos distractores dan llaves distintas');
-igual(ArturoIA.clave('TE-012', null), 'TE-012|-', 'sin marcar opcion la llave usa un guion');
+/* TE-012 tiene las opciones reordenadas (ord:2): su llave lleva '|o2' detras. */
+igual(ArturoIA.clave('TE-012', null), 'TE-012|-|o2', 'sin marcar opcion la llave usa un guion');
 
 /* 7. Guardar y reutilizar. */
 reiniciar();

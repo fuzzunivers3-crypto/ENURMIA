@@ -292,6 +292,17 @@ window.Motor = (function () {
     if (baLista && baBase === base && baExtendido === extendido) return baLista;
     let lista = base.filter(q => !enRevision(q.id));
     if (!extendido) lista = lista.filter(q => q.fuente !== 'MIR');
+    /* Los examenes reales repiten preguntas entre años y entre versiones
+       (A, B, C, D) con las opciones en otro orden: 108 parejas en el banco
+       del ENURM. Sin esto la misma pregunta podia salir dos veces en un
+       simulacro con ids distintos. Se queda la primera que aparece. */
+    const vistas = new Set();
+    lista = lista.filter(q => {
+      const k = (q.caso || '') + '|' + q.enunciado + '|' + (q.ops || []).slice().sort().join('|');
+      if (vistas.has(k)) return false;
+      vistas.add(k);
+      return true;
+    });
     baLista = lista; baBase = base; baExtendido = extendido;
     return lista;
   }

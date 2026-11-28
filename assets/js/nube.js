@@ -117,11 +117,23 @@ window.Nube = (function () {
     } catch (e) { return null; }
   }
 
-  async function recuperar(correo){
+  /* `destino` es la pagina a la que vuelve el enlace del correo (la de
+     entrada). Alli se detecta type=recovery y se pide la contraseña nueva
+     con nuevaClave(). Sin ese paso el enlace abria sesion pero nunca dejaba
+     poner la contraseña: recuperar la cuenta era imposible. */
+  async function recuperar(correo, destino){
     if (!iniciar()) return { ok:false, error:'Sin conexión.' };
-    const { error } = await cliente.auth.resetPasswordForEmail(correo);
+    const op = destino ? { redirectTo: destino } : undefined;
+    const { error } = await cliente.auth.resetPasswordForEmail(correo, op);
     if (error) return { ok:false, error: legible(error) };
     return { ok:true };
+  }
+
+  async function nuevaClave(clave){
+    if (!iniciar()) return { ok:false, error:'Sin conexión.' };
+    const { data, error } = await cliente.auth.updateUser({ password: clave });
+    if (error) return { ok:false, error: legible(error) };
+    return { ok:true, usuario: data && data.user };
   }
 
   /* ---------- progreso ---------- */
@@ -463,7 +475,7 @@ window.Nube = (function () {
     return data;
   }
 
-  return { disponible, registrar, entrar, entrarConGoogle, fijarProgramaInicial, salir, usuario, recuperar, bajar, subir,
+  return { disponible, registrar, entrar, entrarConGoogle, fijarProgramaInicial, salir, usuario, recuperar, nuevaClave, bajar, subir,
            perfil, miSuscripcion, abrirPrueba, canjearCodigo, generarCodigos, invocar,
            registrarDesafio, configurarRanking, miRanking, clasificacion, mesActual,
            listarUsuarios, listarProgramas, listarConsentimientos, guardarSuscripcion, cambiarRol, progresoDe,

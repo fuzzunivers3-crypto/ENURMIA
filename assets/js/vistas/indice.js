@@ -48,7 +48,7 @@ window.Indice = (function () {
   function filaHtml(f, i){
     return '<div class="row" style="gap:8px;align-items:center;margin-bottom:8px" data-fila="' + esc(f.id) + '">' +
       '<input data-campo="nombre" data-id="' + esc(f.id) + '" class="grow" placeholder="Materia ' + (i + 1) + '" ' +
-        'value="' + esc(f.nombre || '') + '" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--linea);font:inherit">' +
+        'value="' + esc(f.nombre || '') + '" style="min-width:0;padding:10px 12px;border-radius:9px;border:1.5px solid var(--linea);font:inherit">' +
       '<input data-campo="creditos" data-id="' + esc(f.id) + '" type="number" min="0" max="20" placeholder="Cr." ' +
         'value="' + esc(f.creditos != null ? f.creditos : '') + '" style="width:64px;padding:10px 8px;border-radius:9px;' +
         'border:1.5px solid var(--linea);font:inherit;text-align:center">' +

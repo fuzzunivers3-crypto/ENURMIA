@@ -113,7 +113,7 @@ window.Juego = (function () {
     calculos: { nombre: 'Cálculos médicos', em: '🧮', modulo: 'Calculos', juegos: [
       { id: 'cual', pista: 'calculos', em: '🎯', nombre: '¿Qué cálculo uso?', desc: 'Te digo para qué lo necesitas; tú eliges el cálculo.', tipo: 'quiz', tiempo: 14,
         rondas: (E) => barajar(window.CALCULOS.filter(c => E.has(c.id))).slice(0, RONDAS).map(c => {
-          const o = opsCon(c.nombre, window.CALCULOS.map(x => x.nombre), 4);
+          const o = opsCon(c.nombre, (window.CALCULOS || []).map(x => x.nombre), 4);
           return { q: c.sirve, sub: c.grupo, ops: o.ops, ok: o.ok, exp: c.nombre + ': ' + c.que, ref: { bloque: 'calculos', pista: 'calculos', id: c.id } };
         }) },
       { id: 'relampago', pista: 'calculos', em: '⚡', nombre: 'Cálculo relámpago', desc: 'Un paciente al azar: calcula de cabeza y elige el resultado.', tipo: 'quiz', tiempo: 25,
@@ -172,13 +172,13 @@ window.Juego = (function () {
     laboratorio: { nombre: 'Analíticas e imágenes', em: '🔬', modulo: 'Laboratorio', juegos: [
       { id: 'detective', pista: 'patrones', em: '🕵️', nombre: 'Detective de patrones', desc: 'Lee las pistas del laboratorio y nombra el patrón.', tipo: 'quiz', tiempo: 18,
         rondas: (E) => barajar(window.PATRONES.filter((p, i) => E.has('pat' + i))).slice(0, RONDAS).map(p => {
-          const o = opsCon(p.titulo, window.PATRONES.map(x => x.titulo), 4);
+          const o = opsCon(p.titulo, (window.PATRONES || []).map(x => x.titulo), 4);
           return { q: 'Pistas', lista: p.pistas, ops: o.ops, ok: o.ok, exp: p.dx + (p.nota ? ' ' + p.nota : ''), ref: { bloque: 'laboratorio', pista: 'patrones', id: 'pat' + window.PATRONES.indexOf(p) } };
         }) },
       { id: 'prueba', pista: 'pruebas', em: '🧬', nombre: '¿Qué prueba es?', desc: 'Te digo qué mide; tú eliges la prueba.', tipo: 'quiz', tiempo: 14,
         rondas: (E) => barajar(window.PRUEBAS.filter(p => E.has(p.id))).slice(0, RONDAS).map(p => {
           const mismas = window.PRUEBAS.filter(x => x.grupo === p.grupo).map(x => x.nombre);
-          const pool = mismas.length >= 4 ? mismas : window.PRUEBAS.map(x => x.nombre);
+          const pool = mismas.length >= 4 ? mismas : (window.PRUEBAS || []).map(x => x.nombre);
           const o = opsCon(p.nombre, pool, 4);
           return { q: corta(p.mide, 170), sub: p.grupo, ops: o.ops, ok: o.ok, exp: p.nombre + ': ' + primera(p.solo), ref: { bloque: 'laboratorio', pista: 'pruebas', id: p.id } };
         }) }
@@ -232,18 +232,18 @@ window.Juego = (function () {
   const POR_NIVEL = 3;
   const nomTubo = (t) => t.nombre.replace(/^Tapón /, '').replace(/ \(.*\)/, '').replace('Frascos de hemocultivo', 'Hemocultivo').replace(/^./, (c) => c.toUpperCase());
   const PISTAS = {
-    calculos: [{ id: 'calculos', nombre: 'Cálculos', items: () => window.CALCULOS.map(c => ({ id: c.id, em: c.em, nombre: c.nombre })),
+    calculos: [{ id: 'calculos', nombre: 'Cálculos', items: () => (window.CALCULOS || []).map(c => ({ id: c.id, em: c.em, nombre: c.nombre })),
       abrir: (id) => App.ir('calculos', id) }],
-    tubos: [{ id: 'tubos', nombre: 'Tubos', items: () => window.TUBOS.slice().sort((a, b) => a.orden - b.orden).map(t => ({ id: t.id, em: '🧪', nombre: nomTubo(t), color: t.color })),
+    tubos: [{ id: 'tubos', nombre: 'Tubos', items: () => (window.TUBOS || []).slice().sort((a, b) => a.orden - b.orden).map(t => ({ id: t.id, em: '🧪', nombre: nomTubo(t), color: t.color })),
       abrir: (id) => window.Tubos && Tubos.abrir(id) }],
     laboratorio: [
-      { id: 'pruebas', nombre: 'Pruebas', items: () => window.PRUEBAS.map(p => ({ id: p.id, em: p.em, nombre: p.nombre })),
+      { id: 'pruebas', nombre: 'Pruebas', items: () => (window.PRUEBAS || []).map(p => ({ id: p.id, em: p.em, nombre: p.nombre })),
         abrir: (id) => window.Laboratorio && Laboratorio.abrir('pruebas', id) },
-      { id: 'patrones', nombre: 'Patrones combinados', items: () => window.PATRONES.map((p, i) => ({ id: 'pat' + i, em: '🧩', nombre: p.titulo })),
+      { id: 'patrones', nombre: 'Patrones combinados', items: () => (window.PATRONES || []).map((p, i) => ({ id: 'pat' + i, em: '🧩', nombre: p.titulo })),
         abrir: (id) => window.Laboratorio && Laboratorio.abrir('patrones', id) }],
-    emergencias: [{ id: 'emergencias', nombre: 'Emergencias', items: () => window.EMERGENCIAS.map(e => ({ id: e.id, em: e.em, nombre: e.nombre })),
+    emergencias: [{ id: 'emergencias', nombre: 'Emergencias', items: () => (window.EMERGENCIAS || []).map(e => ({ id: e.id, em: e.em, nombre: e.nombre })),
       abrir: (id) => App.ir('emergencias', id) }],
-    cronicas: [{ id: 'cronicas', nombre: 'Capítulos', items: () => window.CRONICAS.map(c => ({ id: c.id, em: c.em, nombre: c.nombre })),
+    cronicas: [{ id: 'cronicas', nombre: 'Capítulos', items: () => (window.CRONICAS || []).map(c => ({ id: c.id, em: c.em, nombre: c.nombre })),
       abrir: (id) => App.ir('cronicas', id) }]
   };
   const pista = (bloque, p) => (PISTAS[bloque] || []).find(x => x.id === p);

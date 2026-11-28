@@ -197,7 +197,11 @@ Deno.serve(async (req) => {
   const { data: sus } = await admin
     .from('suscripciones').select('estado, vence').eq('user_id', user.id).maybeSingle();
   if (!sus || sus.estado !== 'activa') return json({ error: 'sin-suscripcion' }, 403);
-  if (sus.vence && new Date(sus.vence).getTime() < Date.now()){
+  /* `vence` es un DATE: el ultimo dia vale entero en hora de RD. Antes
+     new Date('AAAA-MM-DD') caia a medianoche UTC (8 p. m. del dia ANTERIOR
+     en RD) y la IA se cortaba un dia antes que el resto de la app. */
+  const hoyRD = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santo_Domingo' });
+  if (sus.vence && String(sus.vence).slice(0, 10) < hoyRD){
     return json({ error: 'sin-suscripcion' }, 403);
   }
 

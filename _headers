@@ -1,0 +1,10 @@
+# Cabeceras de Cloudflare Pages (se aplican al publicar).
+# HSTS: el navegador solo entra por https, ya no se puede forzar http.
+# X-Frame-Options: nadie puede meter ENURMIA dentro de otra web (clickjacking).
+# Sin CSP todavia: la app usa scripts y onclick en linea; ponerla exige
+# reescribir eso antes.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

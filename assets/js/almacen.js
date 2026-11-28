@@ -95,11 +95,25 @@ window.Almacen = (function () {
     return { ok: true };
   }
 
+  /* Devuelve una promesa: quien navega despues debe esperarla. Antes se
+     borraba la sesion local y se salia a la pagina de entrada en el acto,
+     asi que la subida pendiente (hasta 4 s de respuestas) no llegaba a
+     salir y el signOut se cortaba a medias. Ahora primero se sube lo
+     pendiente y luego se cierra la sesion de la nube, con un tope de
+     5 s para no dejar a nadie esperando si no hay red. */
   function salir() {
     const s = sesion();
+    const enNube = !!(s && s.nube && window.Nube && Nube.disponible());
+    let pendiente = Promise.resolve();
+    if (enNube && cache && temporizadorSubida) {
+      clearTimeout(temporizadorSubida); temporizadorSubida = null;
+      const copia = Object.assign({}, cache); delete copia.__u;
+      pendiente = Nube.subir(copia, s.nombre).catch(() => {});
+    }
     localStorage.removeItem(LLAVE_SESION);
     cache = null;
-    if (s && s.nube && window.Nube && Nube.disponible()) { try { Nube.salir(); } catch (e) {} }
+    const todo = pendiente.then(() => { if (enNube) return Nube.salir(); }).catch(() => {});
+    return Promise.race([todo, new Promise(r => setTimeout(r, 5000))]);
   }
 
   /* ---------- cuentas de la nube ---------- */
@@ -381,13 +395,21 @@ window.Almacen = (function () {
   }
 
   /* ---------- racha diaria ---------- */
-  function hoyISO() { const d = new Date(); return d.toISOString().slice(0, 10); }
+  /* Fecha de CALENDARIO local (AAAA-MM-DD). Antes salia de toISOString(),
+     que es UTC: en Republica Dominicana (UTC-4) el "dia" cambiaba a las
+     8 de la noche, asi que estudiar un dia a las 7 p. m. y el siguiente a
+     las 9 p. m. contaba como un dia saltado y la racha volvia a 1. */
+  function isoLocal(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function hoyISO() { return isoLocal(new Date()); }
 
   function tocarRacha() {
     const d = datos(); if (!d) return;
     const hoy = hoyISO();
     if (d.racha.ultimo === hoy) return;
-    const ayer = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const a = new Date(); a.setDate(a.getDate() - 1);
+    const ayer = isoLocal(a);
     d.racha.dias = (d.racha.ultimo === ayer) ? d.racha.dias + 1 : 1;
     d.racha.ultimo = hoy;
     guardar();

@@ -259,7 +259,7 @@ button.chip.on{background:var(--carbon);color:#fff}
 .rail__racha b{font-family:var(--display);font-size:26px;font-weight:800}
 .rail__trazo{height:26px;color:var(--sangria-vivo);margin-top:6px}
 
-.lienzo{padding:22px 30px 90px;max-width:1320px;width:100%}
+.lienzo{padding:22px 30px 90px;max-width:1320px;width:100%;min-width:0} /* min-width:0: un contenido ancho no estira la columna de la rejilla y la pagina no se sale por la derecha en el telefono */
 
 .barra-sup{display:flex;align-items:center;gap:14px;margin-bottom:22px}
 .buscador{
@@ -925,6 +925,8 @@ button.chip.on{background:var(--carbon);color:#fff}
 .tubo-gira .tubo-svg{ animation:tuboGira .12s linear infinite }
 @keyframes tuboGira{ 0%{ transform:translateX(-3px) } 50%{ transform:translateX(3px) } 100%{ transform:translateX(-3px) } }
 @media(max-width:640px){ .tubo-det{ grid-template-columns:1fr } }
+/* las pruebas de cada tubo son frases largas: en el telefono tienen que poder partirse */
+.tubo-det .chip{ white-space:normal; max-width:100% }
 @media(prefers-reduced-motion:reduce){ .tubo-anim .tubo-liq,.tubo-inv .tubo-svg,.tubo-gira .tubo-svg{ animation:none } }
 
 /* ---------- menu del telefono: la barra crece ----------
@@ -1080,3 +1082,12 @@ body.sin-scroll{overflow:hidden}
   .clase, .cl-op, .cl-descarte, .cl-clave__ico, .cl-trampa__ico, .clase__voz--nueva, .clase__escena--nueva{ animation:none !important; opacity:1 !important }
   .cl-descarte__txt::after{ animation:none !important; width:100% }
 }
+
+/* ---------- telefono: textos largos que no deben salirse de la pantalla ----------
+   Los nombres de materias y temas de UNIRMIA son largos ("Bioseguridad y
+   prevencion de infecciones intrahospitalarias"): en una etiqueta que no se
+   parte empujaban la pagina hacia la derecha. */
+.rejilla > *{ min-width:0 }
+.filtros .chip{ white-space:normal; max-width:100%; text-align:left }
+.card--flota .row-b{ flex-wrap:wrap; gap:6px }
+.card--flota .chip{ white-space:normal; max-width:100% }

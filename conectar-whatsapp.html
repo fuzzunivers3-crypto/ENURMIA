@@ -55,13 +55,19 @@
     else if (m.event === 'ERROR') estado('Meta dio un error: ' + (m.data?.error_message || ''), 'mal');
   });
 
+  // La sesion de la app (mismo dominio): la funcion comprueba que sea admin.
+  function sesionAdmin() {
+    try { return (JSON.parse(localStorage.getItem('enurm.nube.auth') || 'null') || {}).access_token || ''; }
+    catch { return ''; }
+  }
+
   async function enviar() {
     if (!code || !datos) return; // esperar a tener las dos cosas
     estado('Guardando la conexión…');
     try {
       const r = await fetch(ALTA, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sesionAdmin() },
         body: JSON.stringify({ code, waba_id: datos.waba_id, phone_number_id: datos.phone_number_id }),
       });
       const j = await r.json();

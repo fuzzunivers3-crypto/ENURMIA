@@ -25,7 +25,14 @@
   /* Una opción que dice "Ambas", "Todas las anteriores"... o un texto que
      cita una opción por su letra/posición depende del orden. Las palabras
      "ambos"/"ambas" dentro de una frase normal ("a ambos lados") no cuentan. */
-  const OPCION_RELATIVA = /^\s*(ambas|ambos|todas|todos|ninguna|ninguno|las dos|los dos)\b|\b(ambas|ambos) (son|opciones|son correctas)\b|todas las anteriores|ninguna de las anteriores|las dos anteriores/i;
+  /* Antes bastaba con que una opcion EMPEZARA por "Ambos", "Ninguno" o
+     "Todas" para no mover nada, y asi quedaban 310 preguntas fijas, 248 con
+     la correcta en la A: se aprendia el patron "la que no dice Ambos es la
+     A". Casi siempre esas palabras hablan de los dos conceptos del
+     enunciado ("Ambos por igual"), no de las otras opciones, y se pueden
+     mover. Solo dependen del orden las que remiten a las demas opciones. */
+  const OPCION_RELATIVA = /todas las anteriores|ninguna de las anteriores|las dos anteriores|\b(ambas|ambos|las dos|los dos) (opciones|anteriores)\b|^\s*(ambas|todas|las dos) son (correctas|ciertas|verdaderas)\b/i;
+  const OPCION_RELATIVA_VIEJA = /^\s*(ambas|ambos|todas|todos|ninguna|ninguno|las dos|los dos)\b|\b(ambas|ambos) (son|opciones|son correctas)\b|todas las anteriores|ninguna de las anteriores|las dos anteriores/i;
   const CITA_POSICION = /opci[oó]n(es)? [a-d]\b|(^|\s)[a-d]\)(\s|$)|\b(primera|segunda|tercera|cuarta|ultima|última) opci[oó]n/i;
 
   function hashId(s) {
@@ -58,6 +65,11 @@
     if (q.ops.some(function (t) { return OPCION_RELATIVA.test(String(t)) || CITA_POSICION.test(String(t)); })) return;
     if (explicaciones.some(function (t) { return CITA_POSICION.test(String(t)) || /todas las anteriores|ninguna de las anteriores/i.test(String(t)); })) return;
 
+    /* Las que antes no se movian estrenan orden: ord:2 cambia la llave de
+       las re-explicaciones guardadas de Arturo (ver arturo-ia.js), que
+       apuntaban a la opcion por su posicion vieja. */
+    const nueva = q.ops.some(function (t) { return OPCION_RELATIVA_VIEJA.test(String(t)); });
+
     const destino = posicion(q.id || q.enunciado || '', n);
     if (destino === q.ok) { q._ordenado = true; return; }
 
@@ -75,6 +87,7 @@
 
     q.ops = orden.map(function (viejo) { return q.ops[viejo]; });
     q.ok = destino;
+    if (nueva) q.ord = 2;
     if (q.no) q.no = nuevoNo;
     q._ordenado = true;
   });
