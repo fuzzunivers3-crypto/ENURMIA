@@ -128,3 +128,18 @@
 .renovar--solo{ grid-template-columns:minmax(0,720px); }
 .renovar__wa{ min-width:0; }
 @media (max-width:900px){ .renovar{ grid-template-columns:minmax(0,1fr); } }
+
+/* ---------- Tu membresia (Ajustes) ---------- */
+.miplan__fila{ display:flex; align-items:flex-start; gap:18px; margin-top:12px; flex-wrap:wrap; }
+.miplan__nombre{ font-family:var(--display); font-size:22px; font-weight:700; letter-spacing:-.02em; margin-right:10px; }
+.miplan__estado{ display:inline-flex; align-items:center; gap:6px; vertical-align:4px;
+  padding:3px 10px 3px 8px; border-radius:999px; font-size:11.5px; font-weight:700; }
+.miplan__estado::before{ content:''; width:7px; height:7px; border-radius:50%; background:currentColor; }
+.miplan__estado--ok{ background:var(--quirofano-luz,#DCEDE4); color:#33604F; }
+.miplan__estado--no{ background:var(--sangria-luz,#F3DDE0); color:var(--sangria,#6E0F1F); }
+.miplan__detalle{ font-size:13.5px; margin:6px 0 0; }
+.miplan__barra{ height:6px; border-radius:99px; background:var(--hueso-hondo,#F1E9E3); margin-top:12px; max-width:420px; overflow:hidden; }
+.miplan__barra i{ display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--sangria-vivo,#B31331),var(--sangria,#6E0F1F)); }
+.miplan__acciones{ display:flex; gap:8px; flex-wrap:wrap; }
+.miplan__nota{ font-size:12px; margin:12px 0 0; }
+.miplan__pago{ --cobro-fondo:var(--papel,#fff); max-width:460px; margin-top:16px; }
