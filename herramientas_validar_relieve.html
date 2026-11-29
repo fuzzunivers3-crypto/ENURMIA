@@ -1,7 +1,17 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Validar relieve</title>
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  /* La tarjeta ancha se pega a la derecha de la ventana (su borde derecho visible)
+     y sin transicion, para que el hit-test vea la forma girada al instante. */
+  #ancha{position:absolute;top:30px;width:2400px;height:300px;transition:none!important}
+  #chica{width:250px;height:120px;transition:none!important}
+</style>
 <body>
+<div id="geo" style="position:relative;height:380px;overflow:hidden">
+  <div class="card" id="ancha">ancha</div>
+</div>
 <div id="dom">
   <div class="card" id="a"><span id="span">hola</span>
     <div class="texto"><p id="p">texto</p></div>
@@ -17,6 +27,7 @@
   <div class="hoja" id="ho"><span id="spho">t</span></div>
   <button id="boton">sin tarjeta</button>
 </div>
+<div class="card" id="chica">chica</div>
 <script src="assets/js/relieve.js"></script>
 <script>
 (function(){
@@ -34,9 +45,42 @@
     ['sin tarjeta / nodo no elemento -> null', function(){return Relieve.objetivo(g('boton'))===null && Relieve.objetivo(null)===null && Relieve.objetivo(document)===null}]
   ];
   var mal=0;
-  casos.forEach(function(c){var ok=false;try{ok=c[1]()}catch(e){}
-    console.log((ok?'\u2713 ':'\u2717 ')+c[0]); if(!ok)mal++;
-    var d=document.createElement('div');d.textContent=(ok?'\u2713 ':'\u2717 ')+c[0];document.body.appendChild(d);});
-  document.title=mal?'FALLA '+mal:'OK';
+  function anota(nombre, ok){
+    console.log((ok?'\u2713 ':'\u2717 ')+nombre); if(!ok)mal++;
+    var d=document.createElement('div');d.textContent=(ok?'\u2713 ':'\u2717 ')+nombre;document.body.appendChild(d);
+  }
+  casos.forEach(function(c){var ok=false;try{ok=c[1]()}catch(e){} anota(c[0], ok);});
+
+  /* Geometria: tarjeta de 2400 px. El angulo baja de 7 grados y, moviendo el
+     raton por el borde, la inclinacion no se enciende y apaga (parpadeo). */
+  var ancha=g('ancha');
+  ancha.style.left=(window.innerWidth-2400-40)+'px';
+  anota('tarjeta de 2400 px: angulo maximo < 7 grados', typeof Relieve.limite==='function' && Relieve.limite(ancha, 7) < 7);
+  anota('tarjeta de 250 px: conserva los 7 grados', typeof Relieve.limite==='function' && Relieve.limite(g('chica'), 7) === 7);
+  var cuadro=function(){return new Promise(function(r){requestAnimationFrame(function(){requestAnimationFrame(r)})})};
+  function mover(x, y){
+    var el=document.elementFromPoint(x, y)||document.body;
+    el.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,pointerType:'mouse',clientX:x,clientY:y}));
+  }
+  (async function(){
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce){ anota('(reduced-motion: geometria omitida)', true); }
+    else {
+      var r=ancha.getBoundingClientRect(), y=(r.top+r.bottom)/2;
+      var cambios=0, antes=null, desborde=0;
+      for(var i=0;i<40;i++){
+        mover(r.right-120+i*3, y); await cuadro();
+        var s=ancha.classList.contains('inclina');
+        if(antes!==null && s!==antes) cambios++; antes=s;
+        var v=ancha.getBoundingClientRect();
+        desborde=Math.max(desborde, r.left-v.left, v.right-r.right, r.top-v.top, v.bottom-r.bottom);
+      }
+      anota('borde de la tarjeta ancha: sin parpadeo ('+cambios+' cambios)', cambios===0 && antes===true);
+      anota('borde desplazado <= 45 px ('+Math.round(desborde)+' px)', desborde<=45);
+      mover(r.right+30, y); await cuadro();
+      anota('fuera de la tarjeta se suelta', !ancha.classList.contains('inclina'));
+    }
+    document.title=mal?'FALLA '+mal:'OK';
+  })();
 })();
 </script>

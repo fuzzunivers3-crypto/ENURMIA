@@ -237,7 +237,7 @@ window.Apuntes = (function () {
     const pila = capas.map((c, i) =>
       '<section class="capa" data-capa="' + c.id + '" data-i="' + i + '" aria-label="' + esc(c.titulo) + '"' +
         (i === nivel ? '' : ' hidden') + '>' +
-        '<p class="eyebrow capa__nivel">Nivel ' + (i + 1) + ' de ' + capas.length + ' · <b>' + esc(c.titulo) + '</b></p>' +
+        '<p class="eyebrow capa__nivel" tabindex="-1">Nivel ' + (i + 1) + ' de ' + capas.length + ' · <b>' + esc(c.titulo) + '</b></p>' +
         contenido[c.id]() +
         (i === ultima ? pie : '') +
         '<div class="capa__mover">' +
@@ -361,6 +361,10 @@ window.Apuntes = (function () {
     // Volver al inicio de las capas si ya se había bajado más allá
     const arriba = capasEl.getBoundingClientRect().top + window.scrollY - 90;
     if (window.scrollY > arriba) window.scrollTo({ top: Math.max(0, arriba), behavior: sinMovimiento() ? 'auto' : 'smooth' });
+    // El boton pulsado queda oculto con la capa que se va: el foco pasa al
+    // titulo del nivel que llega (sin desplazar, que ya se hizo arriba).
+    const nivelEl = entra.querySelector('.capa__nivel');
+    if (nivelEl) { try { nivelEl.focus({ preventScroll: true }); } catch (e) { nivelEl.focus(); } }
 
     if (c.capas[n].id === 'prueba') c.t0 = Date.now();
     // Llegar al último nivel es haber leído el tema (se puede desmarcar)
@@ -383,6 +387,18 @@ window.Apuntes = (function () {
             '<span class="opcion__texto">' + esc(o) + '</span></button>').join('') +
       '</div>' +
     '</div>';
+  }
+
+  const DIA_MS = 24 * 60 * 60 * 1000;
+  function yaRespondidaHoy(qid){
+    const d = Almacen.datos();
+    const rs = (d && d.respuestas) || [];
+    const desde = Date.now() - DIA_MS;
+    for (let i = rs.length - 1; i >= 0; i--){
+      const r = rs[i];
+      if (r && r.qid === qid && r.modo === 'aprender' && r.fecha >= desde) return true;
+    }
+    return false;
   }
 
   /* Se responde una sola vez: se marca la correcta y la elegida, se
@@ -418,7 +434,10 @@ window.Apuntes = (function () {
         (porQueNo ? '<div class="bloque bloque--trampa"><span class="eyebrow">Por qué no la ' + L(elegida) + '</span><p>' + esc(q.no[elegida]) + '</p></div>' : '') +
       '</div>');
 
-    Motor.registrar({ qid: q.id, ok, elegida, ms: Date.now() - (c.t0 || Date.now()), modo:'aprender' });
+    // Volver a abrir el tema no cuenta otra vez: si ya hay una respuesta de esta
+    // pregunta en modo aprender en las ultimas 24 h, solo se muestra la explicacion.
+    if (!yaRespondidaHoy(q.id))
+      Motor.registrar({ qid: q.id, ok, elegida, ms: Date.now() - (c.t0 || Date.now()), modo:'aprender' });
     c.t0 = Date.now();
     if (Motor.revisarMedallas) Motor.revisarMedallas().forEach(m => UI.tostada(m.em + ' Medalla: ' + m.nombre, 'ok'));
   }

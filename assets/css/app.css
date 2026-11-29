@@ -47,6 +47,9 @@
   --sombra-baja:-3px -3px 8px rgba(255,255,255,.9), 4px 5px 12px rgba(110,60,50,.13);
   --sombra-media:-5px -5px 12px rgba(255,255,255,.95), 6px 8px 18px rgba(110,60,50,.16);
   --sombra-alta:var(--relieve-alto);
+  /* Para lo que flota sobre fondo oscuro (modal en el velo, tostada, barra
+     movil) o es oscuro (chip carbon): sin la luz blanca, que ahi es un halo. */
+  --sombra-flotante:8px 10px 30px rgba(20,10,8,.35);
   --salida:cubic-bezier(.22,1,.36,1);
   --rebote:cubic-bezier(.34,1.56,.64,1);
 }
@@ -150,10 +153,10 @@ a{color:inherit;text-decoration:none}
 .chip--yodo{background:var(--yodo-luz);color:#8A5B1E}
 .chip--suero{background:var(--suero-luz);color:#3F6B8C}
 .chip--lila{background:var(--lila-luz);color:#5E4A82}
-.chip--carbon{background:var(--carbon);color:#fff}
+.chip--carbon{background:var(--carbon);color:#fff;box-shadow:2px 3px 7px rgba(20,10,8,.3)}
 button.chip{cursor:pointer;transition:transform .12s var(--salida)}
 button.chip:active{transform:translateY(1px);box-shadow:var(--relieve-hundido)}
-button.chip.on{background:var(--carbon);color:#fff}
+button.chip.on{background:var(--carbon);color:#fff;box-shadow:2px 3px 7px rgba(20,10,8,.3)}
 
 /* ---------- cards ---------- */
 .card{
@@ -185,9 +188,24 @@ button.chip.on{background:var(--carbon);color:#fff}
   box-shadow:var(--relieve-hundido);
   transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(.985);
 }
+/* Mirada C: en la tarjeta inclinada, titulos, cifras y el boton flotan por
+   delante (translateZ). Solo hijos directos o nietos de un envoltorio directo
+   (ese envoltorio tambien preserva el 3D). El scale compensa el aumento de la
+   perspectiva (1 - z/900) para que la letra se vea del MISMO tamano. */
+.card > span.eyebrow,.card > :not(.texto) > span.eyebrow{display:inline-block}
+/* (el .btn conserva su propia transicion) */
+:is(.card,.metrica,.item-lista,.apunte,.hoja) > :is(h2,h3,.eyebrow),
+:is(.card,.metrica,.item-lista,.apunte,.hoja) > :not(.texto) > :is(h2,h3,.eyebrow),
+.metrica > b{transition:transform .3s var(--salida)}
+.inclina > :not(.texto):has(> :is(h2,h3,.eyebrow,.btn)){transform-style:preserve-3d}
+.inclina > :is(h2,h3,.eyebrow),.inclina > :not(.texto) > :is(h2,h3,.eyebrow),.metrica.inclina > b{
+  transform:translateZ(18px) scale(.98);
+}
+.inclina > .btn,.inclina > :not(.texto) > .btn{transform:translateZ(24px) scale(.9733)}
+.inclina > .btn:active,.inclina > :not(.texto) > .btn:active{transform:translateZ(24px) scale(.9733) translateY(1px)}
 @media (prefers-reduced-motion:reduce){
   :is(.card,.metrica,.item-lista,.apunte,.hoja).inclina.inclina,:is(.card,.metrica,.item-lista,.apunte,.hoja).inclina.inclina--toque{transform:none;transition:none}
-  .flota{transform:none}
+  .flota,.inclina > :is(h2,h3,.eyebrow,.btn),.inclina > :not(.texto) > :is(h2,h3,.eyebrow,.btn),.metrica.inclina > b{transform:none}
 }
 
 
@@ -613,7 +631,7 @@ button.chip.on{background:var(--carbon);color:#fff}
 .tostadas{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:9px;z-index:200;align-items:center}
 .tostada{
   padding:12px 20px;border-radius:99px;background:var(--carbon);color:#fff;
-  font-size:13.5px;font-weight:700;box-shadow:var(--sombra-alta);
+  font-size:13.5px;font-weight:700;box-shadow:var(--sombra-flotante);
   animation:sube .4s var(--rebote) both;display:flex;align-items:center;gap:9px;
 }
 .tostada--ok{background:var(--quirofano)}
@@ -624,7 +642,7 @@ button.chip.on{background:var(--carbon);color:#fff}
 
 /* ---------- modal ---------- */
 .velo{position:fixed;inset:0;background:rgba(22,16,15,.55);backdrop-filter:blur(4px);z-index:150;display:grid;place-items:center;padding:22px;animation:aparece .25s ease both}
-.modal{background:var(--papel);border-radius:var(--r-xl);padding:30px;max-width:520px;width:100%;box-shadow:var(--sombra-alta);animation:brotaModal .38s var(--rebote) both;max-height:calc(88vh / var(--zoom, 1));overflow-y:auto}
+.modal{background:var(--papel);border-radius:var(--r-xl);padding:30px;max-width:520px;width:100%;box-shadow:var(--sombra-flotante);animation:brotaModal .38s var(--rebote) both;max-height:calc(88vh / var(--zoom, 1));overflow-y:auto}
 @keyframes brotaModal{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:none}}
 
 /* ---------- barra inferior movil ---------- */
@@ -636,7 +654,7 @@ button.chip.on{background:var(--carbon);color:#fff}
   .movil{
     display:flex;position:fixed;bottom:12px;left:12px;right:12px;z-index:100;
     background:var(--carbon);border-radius:99px;padding:7px;justify-content:space-around;
-    box-shadow:var(--sombra-alta);
+    box-shadow:var(--sombra-flotante);
   }
   .movil button{
     border:none;background:transparent;color:rgba(255,255,255,.6);padding:9px 14px;border-radius:99px;
@@ -1099,7 +1117,7 @@ body.sin-scroll{overflow:hidden}
 .clase{
   background:var(--papel); border-radius:var(--r-xl); width:100%; max-width:800px;
   max-height:calc(92vh / var(--zoom, 1)); display:flex; flex-direction:column; overflow:hidden;
-  box-shadow:var(--sombra-alta); animation:brotaModal .45s var(--rebote) both;
+  box-shadow:var(--sombra-flotante); animation:brotaModal .45s var(--rebote) both;
 }
 .clase__cab{
   position:relative; display:flex; align-items:center; gap:12px;

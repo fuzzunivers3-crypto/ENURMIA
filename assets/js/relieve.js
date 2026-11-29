@@ -1,5 +1,9 @@
 /* Relieve: inclina en 3D la tarjeta que esta bajo el puntero.
-   - Maximo 7 grados; solo UNA tarjeta inclinada a la vez.
+   - Maximo 7 grados; solo UNA tarjeta inclinada a la vez. En tarjetas grandes
+     el angulo baja para que el borde no se mueva mas de ~40 px (si no, una
+     tarjeta de 2400 px tapaba la barra lateral y parpadeaba).
+   - Histeresis: mientras el puntero siga dentro del rectangulo SIN girar de la
+     tarjeta, se queda esa tarjeta aunque la forma girada deje de estar debajo.
    - Raton: sigue al puntero. Tactil/lapiz: solo al pulsar (4 grados, hundida)
      y se suelta al levantar, cancelar o si la pagina se desplaza.
    - El texto (.texto), los campos, .sin-relieve, la vista de sesion y las
@@ -11,6 +15,8 @@
   var MAX = 7;          // grados maximos con raton
   var MAX_TOQUE = 4;    // grados al pulsar con el dedo
   var RETRASO_TOQUE = 70; // ms: si en ese tiempo hay scroll, no se llega a inclinar
+  var BORDE = 40;       // px: lo maximo que puede desplazarse un borde al girar
+  var PERSPECTIVA = 900; // px: la misma de perspective() en app.css
 
   var CANDIDATA = '.card, .metrica, .item-lista, .apunte, .hoja';
   var EXCLUIDO = '.texto, .sin-relieve, input, textarea, select, .sesion';
@@ -29,7 +35,18 @@
     return carta;
   }
 
+  // Angulo maximo (grados) para una tarjeta: el borde se hunde/acerca h*sen(a)
+  // y, por la perspectiva, el lado cercano crece ~h*h*sen(a)/900. Los dos <= BORDE.
+  function limite(carta, max) {
+    var h = Math.max(carta.offsetWidth || 0, carta.offsetHeight || 0) / 2;
+    if (!h) return max;
+    var seno = (BORDE / h) * Math.min(1, PERSPECTIVA / h);
+    if (seno >= 1) return max;
+    return Math.min(max, Math.asin(seno) * 180 / Math.PI);
+  }
+
   var actual = null;     // tarjeta inclinada ahora mismo
+  var caja = null;       // su rectangulo SIN girar (medido antes de inclinar)
   var ultimo = null;     // ultimo evento de puntero pendiente
   var cuadro = 0;        // id de requestAnimationFrame
   var temporizador = 0;  // retraso del toque
@@ -42,17 +59,27 @@
     actual.style.removeProperty('--rx');
     actual.style.removeProperty('--ry');
     actual = null;
+    caja = null;
+  }
+
+  function dentroDe(r, ev) {
+    return !!r && ev.clientX >= r.left && ev.clientX <= r.right &&
+      ev.clientY >= r.top && ev.clientY <= r.bottom;
   }
 
   function inclinar(carta, ev, max, toque) {
     if (carta !== actual) {
       soltar();
+      // Se mide ANTES de girar: es la caja que se usa para todo mientras dure.
+      var m = carta.getBoundingClientRect();
+      caja = { left: m.left, right: m.right, top: m.top, bottom: m.bottom, width: m.width, height: m.height };
       actual = carta;
       carta.classList.add('inclina');
     }
     if (toque) carta.classList.add('inclina--toque');
-    var r = carta.getBoundingClientRect();
-    if (!r.width || !r.height) return;
+    var r = caja;
+    if (!r || !r.width || !r.height) return;
+    max = limite(carta, max);
     var x = (ev.clientX - r.left) / r.width - 0.5;   // -0.5 .. 0.5
     var y = (ev.clientY - r.top) / r.height - 0.5;
     x = Math.max(-0.5, Math.min(0.5, x));
@@ -65,7 +92,19 @@
     cuadro = 0;
     var ev = ultimo;
     if (!ev) return;
+    procesar(ev);
+  }
+
+  // Decide que tarjeta se inclina para un movimiento de raton.
+  function procesar(ev) {
+    var dentro = dentroDe(caja, ev);
     var carta = objetivo(ev.target);
+    // Histeresis: el puntero sigue en la caja sin girar pero, por el giro, el
+    // elemento de debajo ya no es la tarjeta (es el fondo, la barra...): se queda.
+    if (actual && dentro && !(ev.target && actual.contains(ev.target))) carta = actual;
+    // Fuera de su caja sin girar la tarjeta actual se suelta, aunque su forma
+    // girada aun quede debajo del puntero.
+    if (carta && carta === actual && !dentro) carta = null;
     if (!carta) { soltar(); return; }
     inclinar(carta, ev, MAX, false);
   }
@@ -116,6 +155,6 @@
     global.addEventListener('blur', soltar);
   }
 
-  global.Relieve = { iniciar: iniciar, objetivo: objetivo };
+  global.Relieve = { iniciar: iniciar, objetivo: objetivo, limite: limite };
   iniciar();
 })(window);
