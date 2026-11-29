@@ -50,6 +50,20 @@ memoria['enurmia-tema'] = 'oscuro';
 T.sincronizarCuenta();
 igual("sincronizarCuenta: cuenta sin tema conserva el local", memoria['enurmia-tema'], 'oscuro');
 
+/* cuenta sin preferencia + local 'oscuro': gana la local y se copia a la cuenta */
+const antes = guardados;
+delete datosFalsos.ajustes.tema;
+memoria['enurmia-tema'] = 'oscuro';
+T.sincronizarCuenta();
+igual("cuenta sin tema + local oscuro -> local", memoria['enurmia-tema'], 'oscuro');
+igual("la cuenta recibe la preferencia local", datosFalsos.ajustes.tema, 'oscuro');
+igual("y se guarda una vez", guardados - antes, 1);
+/* datos viejos sin ajustes.tema ni ajustes */
+Almacen.datos = () => ({});
+let error = null;
+try { T.sincronizarCuenta(); } catch (e) { error = e; }
+igual("datos viejos sin ajustes no fallan", error, null);
+
 /* ---------- el fundido: poner() marca <html> un momento ---------- */
 const clases = new Set(); const attrs = {};
 global.document = { documentElement: { classList: { add: c => clases.add(c), remove: c => clases.delete(c) }, setAttribute: (k, v) => { attrs[k] = v; }, getAttribute: k => attrs[k] || null }, querySelector: () => null };

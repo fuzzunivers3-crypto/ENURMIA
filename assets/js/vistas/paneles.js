@@ -908,6 +908,20 @@ window.Vistas = (function () {
   /* ============================================================
      AJUSTES
      ============================================================ */
+  /* Marca el chip activo del selector de Apariencia cuando el modo cambia por
+     cualquier via. Un solo oyente; si Ajustes no esta en pantalla, no hace nada. */
+  if (!window.__temaChipsOyente) {
+    window.__temaChipsOyente = true;
+    document.addEventListener('tema', () => {
+      const act = window.Tema ? Tema.actual() : 'auto';
+      UI.$$('[data-tema-op]').forEach(x => {
+        const on = x.dataset.temaOp === act;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', String(on));
+      });
+    });
+  }
+
   function ajustes(){
     const d = Almacen.datos();
     const s = Almacen.sesion();
@@ -994,14 +1008,7 @@ window.Vistas = (function () {
     const btnMaterias = document.getElementById('btnCambiarMaterias');
     if (btnMaterias) btnMaterias.onclick = () => abrirSelectorMaterias(ajustes);
 
-    UI.$$('[data-tema-op]').forEach(b => b.onclick = () => {
-      Tema.poner(b.dataset.temaOp);
-      UI.$$('[data-tema-op]').forEach(x => {
-        const on = x === b;
-        x.classList.toggle('on', on);
-        x.setAttribute('aria-pressed', String(on));
-      });
-    });
+    UI.$$('[data-tema-op]').forEach(b => b.onclick = () => Tema.poner(b.dataset.temaOp));
 
     UI.$$('[data-ajuste]').forEach(b => b.onclick = () => {
       const k = b.dataset.ajuste;

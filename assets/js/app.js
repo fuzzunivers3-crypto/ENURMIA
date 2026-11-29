@@ -300,18 +300,24 @@ window.App = (function () {
 
     document.getElementById('perfilTop').onclick = () => ir('ajustes');
     document.getElementById('btnGuia').onclick = () => { if (window.Recorrido) Recorrido.ahora(); };
-    const btnTema = document.getElementById('btnTema');
+    /* Icono y etiqueta del boton del modo; busca el boton cada vez, asi no se
+       queda colgado de uno viejo. Se repinta con el evento 'tema' (boton,
+       Ajustes o cambio del dispositivo en Automatico). Un solo oyente. */
     const pintarBtnTema = () => {
+      const b = document.getElementById('btnTema');
+      if (!b) return;
       const oscuro = Tema.aplicado() === 'oscuro';
-      btnTema.textContent = oscuro ? '☀️' : '🌙';
+      b.textContent = oscuro ? '☀️' : '🌙';
       const txt = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
-      btnTema.setAttribute('aria-label', txt);
-      btnTema.title = txt;
+      b.setAttribute('aria-label', txt);
+      b.title = txt;
     };
     pintarBtnTema();
-    btnTema.onclick = () => { Tema.alternar(); };
-    /* El modo puede cambiar por fuera (Ajustes, o el dispositivo en Automatico). */
-    new MutationObserver(pintarBtnTema).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
+    document.getElementById('btnTema').onclick = () => { Tema.alternar(); };
+    if (!window.__temaBtnOyente) {
+      window.__temaBtnOyente = true;
+      document.addEventListener('tema', pintarBtnTema);
+    }
     document.getElementById('btnRachaTop').onclick = () => {
       UI.tostada('🔥 ' + r.racha + (r.racha === 1 ? ' día seguido' : ' días seguidos') + ' entrenando');
     };

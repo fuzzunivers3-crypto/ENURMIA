@@ -59,6 +59,8 @@
     if (color) color.setAttribute('content', COLOR_BARRA[modo]);
     const esquema = document.querySelector('meta[name="color-scheme"]');
     if (esquema) esquema.setAttribute('content', modo === 'oscuro' ? 'dark' : 'light');
+    /* Avisa a quien pinte el modo (boton de la barra, selector de Ajustes). */
+    try { document.dispatchEvent(new CustomEvent('tema', { detail: { pref: pref, modo: modo } })); } catch (e) {}
   }
 
   /* Fundido corto al cambiar a mano (el CSS lo anima solo con movimiento permitido). */
@@ -97,7 +99,14 @@
     try {
       const A = window.Almacen;
       const d = A && A.datos && A.datos();
-      pref = elegir(d && d.ajustes && d.ajustes.tema, leerLocal());
+      const cuenta = d && d.ajustes && d.ajustes.tema;
+      pref = elegir(cuenta, leerLocal());
+      /* Sin preferencia en la cuenta: la local se copia a ella para seguirla a otros dispositivos. */
+      if (d && !valida(cuenta) && valida(leerLocal())) {
+        d.ajustes = d.ajustes || {};
+        d.ajustes.tema = pref;
+        A.guardar();
+      }
     } catch (e) {}
     try { window.localStorage.setItem(LLAVE, pref); } catch (e) {}
     aplicar(pref);
