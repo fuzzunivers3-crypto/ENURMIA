@@ -99,10 +99,18 @@ Deno.serve(async (req) => {
   const cuerpo = await req.json().catch(() => ({}));
   const accion = String(cuerpo.accion || '');
 
+  /* En sandbox, PayPal solo funciona desde localhost. Si no, cualquiera que
+     conozca las tarjetas de prueba (publicas) se activaria una membresia
+     real gratis desde la web publicada. Con PAYPAL_MODO=live esto no aplica. */
+  const origen = req.headers.get('Origin') || '';
+  const local = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origen);
+  const permitido = MODO === 'live' || local;
+
   if (accion === 'config') {
-    return json({ disponible: !!(CLIENT_ID && SECRETO), clientId: CLIENT_ID, modo: MODO, moneda: 'USD', precios: PRECIOS_USD, preciosRD: PRECIOS_RD, preciosRDLista: PRECIOS_RD_LISTA });
+    return json({ disponible: !!(CLIENT_ID && SECRETO) && permitido, clientId: CLIENT_ID, modo: MODO, moneda: 'USD', precios: PRECIOS_USD, preciosRD: PRECIOS_RD, preciosRDLista: PRECIOS_RD_LISTA });
   }
   if (!CLIENT_ID || !SECRETO) return json({ error: 'El pago con PayPal todavía no está configurado.' }, 503);
+  if (!permitido) return json({ error: 'El pago con PayPal todavía no está disponible. Escríbenos por WhatsApp.' }, 503);
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '');
