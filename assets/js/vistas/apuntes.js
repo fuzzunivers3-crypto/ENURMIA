@@ -159,14 +159,33 @@ window.Apuntes = (function () {
       '</div>';
   }
 
+  /* Cada tema se baja por capas (ver assets/js/capas.js): lo esencial,
+     el porqué, un caso real y ponte a prueba. La cabecera queda arriba y
+     los puntos de la izquierda saltan a cualquier nivel. */
+  const LETRAS = ['A','B','C','D','E','F','G','H'];
+  let capaActual = null; // { k, capas, i, pruebas, t0 } del tema abierto
+
+  function memoriaCapas(){
+    const d = Almacen.datos(); if (!d) return null;
+    if (!d.capas) d.capas = {};
+    return d.capas;
+  }
+  function sinMovimiento(){
+    return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
   function abrir(k){
     const ap = todos()[k];
     if (!ap) return UI.tostada('Ese tema todavía no está escrito', 'mal');
 
-    const ls = leidos();
-    const yaLeido = !!ls[k];
+    const yaLeido = !!leidos()[k];
     const qs = preguntasDe(ap);
     const explicadas = qs.filter(q => q.exp);
+    const caso = Capas.casoDe(ap, qs);
+    const pruebas = Capas.pruebas(qs, caso ? caso.qid : null);
+    const capas = Capas.construir(ap, qs);
+    const mem = memoriaCapas();
+    const nivel = Capas.nivelInicial(mem ? mem[k] : undefined, capas.length);
 
     const cuerpo = (ap.secciones || []).map((s, i) =>
       '<h2 id="s' + i + '">' + esc(s.t) + '</h2>' +
@@ -176,8 +195,56 @@ window.Apuntes = (function () {
     ).join('');
 
     const indice = (ap.secciones || []).map((s, i) =>
-      '<a href="#s' + i + '" data-ir="s' + i + '">' + esc(s.t) + '</a>').join('') +
-      '<a href="#recordar" data-ir="recordar">Para llevarse</a>';
+      '<a href="#s' + i + '" data-ir="s' + i + '">' + esc(s.t) + '</a>').join('');
+
+    const pie =
+      '<div class="lectura__pie">' +
+        '<div class="row wrap" style="gap:8px">' +
+          '<button class="btn btn--sm' + (yaLeido ? ' btn--fantasma' : '') + '" id="leido">' +
+            (yaLeido ? '✓ Leído — desmarcar' : 'Marcar como leído') + '</button>' +
+          (qs.length ? '<button class="btn btn--sm btn--fantasma" id="practicar">Practicar el tema (' + qs.length + ')</button>' : '') +
+          (explicadas.length ? '<button class="btn btn--sm btn--fantasma" id="explicadas">Solo las explicadas (' + explicadas.length + ')</button>' : '') +
+          (ap.sigue ? '<button class="btn btn--sm btn--fantasma" data-ap="' + esc(ap.sigue) + '">Siguiente tema →</button>' : '') +
+        '</div>' +
+        (qs.length ? '' : '<p class="muted" style="margin-top:10px;font-size:12.5px">Este tema todavía no tiene preguntas enlazadas.</p>') +
+        rematePie(ap) +
+      '</div>';
+
+    const contenido = {
+      esencial: () =>
+        '<div class="capa__esencial">' +
+        '<p class="capa__idea">' + esc(ap.idea) + '</p>' +
+        '<div class="recordar" id="recordar">' +
+          '<div class="recordar__t">▸ Para llevarse</div><ul>' +
+          (ap.recordar || []).map(x => '<li>' + resaltar(x) + '</li>').join('') +
+          '</ul></div></div>',
+      porque: () =>
+        '<div class="lectura">' +
+          '<nav class="lectura__indice">' + indice + '</nav>' +
+          '<article class="texto">' + cuerpo +
+            (ap.ref ? '<p class="fuente">' + esc(ap.ref) + '</p>' : '') +
+          '</article>' +
+        '</div>',
+      caso: () =>
+        '<p class="eyebrow" style="margin-bottom:10px">' +
+          (caso.fuente === 'propio' ? 'Caso del tema' : 'Caso del banco de preguntas') + '</p>' +
+        '<p class="capa__caso">' + (caso.fuente === 'propio' ? resaltar(caso.texto) : esc(caso.texto)) + '</p>' +
+        '<p class="capa__nota">Antes de bajar: ¿qué harías tú con este paciente?</p>',
+      prueba: () => pruebas.length ? '<div class="pruebas">' + pruebas.map(pintarPrueba).join('') + '</div>' : ''
+    };
+
+    const ultima = capas.length - 1;
+    const pila = capas.map((c, i) =>
+      '<section class="capa" data-capa="' + c.id + '" data-i="' + i + '" aria-label="' + esc(c.titulo) + '"' +
+        (i === nivel ? '' : ' hidden') + '>' +
+        '<p class="eyebrow capa__nivel">Nivel ' + (i + 1) + ' de ' + capas.length + ' · <b>' + esc(c.titulo) + '</b></p>' +
+        contenido[c.id]() +
+        (i === ultima ? pie : '') +
+        '<div class="capa__mover">' +
+          (i > 0 ? '<button class="btn btn--sm btn--fantasma" data-mover="-1">↑ Subir</button>' : '') +
+          (i < ultima ? '<button class="btn btn--sm capa__bajar" data-mover="1">Bajar un nivel ↓</button>' : '') +
+        '</div>' +
+      '</section>').join('');
 
     V().innerHTML =
     '<div class="escalona">' +
@@ -186,40 +253,26 @@ window.Apuntes = (function () {
       '<div class="encabezado" style="margin-bottom:20px">' +
         '<p class="eyebrow">' + esc(ap.bloque) + ' · ' + (ap.min || 6) + ' min de lectura</p>' +
         '<h1>' + esc(ap.tema) + '</h1>' +
-        '<p>' + esc(ap.idea) + '</p>' +
       '</div>' +
 
-      '<div class="lectura">' +
-        '<nav class="lectura__indice">' + indice + '</nav>' +
-        '<div>' +
-          '<article class="texto">' + cuerpo +
-            '<div class="recordar" id="recordar">' +
-              '<div class="recordar__t">▸ Para llevarse</div><ul>' +
-              (ap.recordar || []).map(x => '<li>' + resaltar(x) + '</li>').join('') +
-              '</ul></div>' +
-            (ap.ref ? '<p class="fuente">' + esc(ap.ref) + '</p>' : '') +
-          '</article>' +
-
-          '<div class="lectura__pie">' +
-            '<div class="row wrap" style="gap:8px">' +
-              '<button class="btn btn--sm' + (yaLeido ? ' btn--fantasma' : '') + '" id="leido">' +
-                (yaLeido ? '✓ Leído — desmarcar' : 'Marcar como leído') + '</button>' +
-              (qs.length ? '<button class="btn btn--sm btn--fantasma" id="practicar">Practicar el tema (' + qs.length + ')</button>' : '') +
-              (explicadas.length ? '<button class="btn btn--sm btn--fantasma" id="explicadas">Solo las explicadas (' + explicadas.length + ')</button>' : '') +
-              (ap.sigue ? '<button class="btn btn--sm btn--fantasma" data-ap="' + esc(ap.sigue) + '">Siguiente tema →</button>' : '') +
-            '</div>' +
-            (qs.length ? '' : '<p class="muted" style="margin-top:10px;font-size:12.5px">Este tema todavía no tiene preguntas enlazadas.</p>') +
-            rematePie(ap) +
-          '</div>' +
-        '</div>' +
+      '<div class="capas" id="capas">' +
+        '<nav class="capas__puntos" aria-label="Niveles del tema">' +
+          capas.map((c, i) =>
+            '<button class="capas__punto" data-nivel="' + i + '" aria-label="' + esc(c.titulo) +
+            '" title="' + esc(c.titulo) + '"></button>').join('') +
+        '</nav>' +
+        '<div class="capas__pila">' + pila + '</div>' +
       '</div>' +
     '</div>';
+
+    capaActual = { k, capas, i: nivel, pruebas, t0: Date.now() };
+    marcarPuntos();
 
     document.getElementById('volver').onclick = () => menu();
     document.getElementById('leido').onclick = () => {
       if (leidos()[k]){ quitarLeido(k); UI.tostada('Desmarcado'); }
       else { marcarLeido(k); UI.tostada('Tema marcado como leído', 'ok'); }
-      abrir(k);
+      pintarLeido(k);
     };
     const bp = document.getElementById('practicar');
     if (bp) bp.onclick = () => lanzar(qs, ap.tema);
@@ -227,21 +280,154 @@ window.Apuntes = (function () {
     if (be) be.onclick = () => lanzar(explicadas, ap.tema);
     UI.$$('[data-ap]').forEach(b => b.onclick = () => { window.scrollTo(0, 0); abrir(b.dataset.ap); });
 
+    UI.$$('[data-mover]').forEach(b => b.onclick = () => irA(capaActual.i + Number(b.dataset.mover)));
+    UI.$$('[data-nivel]').forEach(b => b.onclick = () => irA(Number(b.dataset.nivel)));
+    UI.$$('[data-resp]').forEach(b => b.onclick = () => responder(b));
+
     // índice: desplazamiento suave y marca de la sección visible
     UI.$$('[data-ir]').forEach(a => a.onclick = e => {
       e.preventDefault();
       const el = document.getElementById(a.dataset.ir);
-      if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+      if (el) el.scrollIntoView({ behavior: sinMovimiento() ? 'auto' : 'smooth', block:'start' });
     });
     seguirLectura();
     if (window.Arturo) Arturo.enganchar();
     window.scrollTo(0, 0);
   }
 
-  /* Marca en el índice la sección que se está leyendo */
+  function pintarLeido(k){
+    const b = document.getElementById('leido'); if (!b) return;
+    const si = !!leidos()[k];
+    b.classList.toggle('btn--fantasma', si);
+    b.textContent = si ? '✓ Leído — desmarcar' : 'Marcar como leído';
+  }
+
+  function marcarPuntos(){
+    const c = capaActual; if (!c) return;
+    UI.$$('[data-nivel]').forEach(b => {
+      const n = Number(b.dataset.nivel);
+      b.classList.toggle('act', n === c.i);
+      b.classList.toggle('hecho', n < c.i);
+      if (n === c.i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    const pila = document.querySelector('.capas__pila');
+    if (pila) pila.dataset.detras = String(Math.min(c.i, 3));
+  }
+
+  const CLASES_PASO = ['capa--saliendo', 'capa--atras', 'capa--delante'];
+  function limpiarCapa(el, oculta){
+    clearTimeout(el._fin);
+    el.classList.remove.apply(el.classList, CLASES_PASO);
+    el.hidden = !!oculta;
+  }
+
+  /* Cambiar de capa: al bajar, la que se va se hunde hacia atrás y la que
+     llega sube desde delante; al subir, el camino contrario. */
+  function irA(n){
+    const c = capaActual; if (!c) return;
+    if (n < 0 || n >= c.capas.length || n === c.i) return;
+    const capasEl = document.getElementById('capas'); if (!capasEl) return;
+    const sale = capasEl.querySelector('.capa[data-i="' + c.i + '"]');
+    const entra = capasEl.querySelector('.capa[data-i="' + n + '"]');
+    if (!sale || !entra) return;
+    const baja = n > c.i;
+    c.i = n;
+
+    const mem = memoriaCapas();
+    if (mem){ mem[c.k] = n; Almacen.guardar(); }
+
+    // Ninguna otra capa se queda a medias de una transición anterior
+    UI.$$('.capas__pila > .capa').forEach(el => { if (el !== entra && el !== sale) limpiarCapa(el, true); });
+
+    if (sinMovimiento()){
+      limpiarCapa(sale, true);
+      limpiarCapa(entra, false);
+    } else {
+      const fuera = baja ? 'capa--atras' : 'capa--delante';
+      const desde = baja ? 'capa--delante' : 'capa--atras';
+      limpiarCapa(sale, false);
+      sale.classList.add('capa--saliendo');
+      limpiarCapa(entra, false);
+      entra.classList.add(desde);
+      void entra.offsetWidth; // fija el punto de partida antes de animar
+      requestAnimationFrame(() => {
+        sale.classList.add(fuera);
+        entra.classList.remove(desde);
+      });
+      sale._fin = setTimeout(() => limpiarCapa(sale, true), 600);
+    }
+    marcarPuntos();
+
+    // Volver al inicio de las capas si ya se había bajado más allá
+    const arriba = capasEl.getBoundingClientRect().top + window.scrollY - 90;
+    if (window.scrollY > arriba) window.scrollTo({ top: Math.max(0, arriba), behavior: sinMovimiento() ? 'auto' : 'smooth' });
+
+    if (c.capas[n].id === 'prueba') c.t0 = Date.now();
+    // Llegar al último nivel es haber leído el tema (se puede desmarcar)
+    if (n === c.capas.length - 1 && !leidos()[c.k]){
+      marcarLeido(c.k);
+      pintarLeido(c.k);
+      UI.tostada('Tema marcado como leído', 'ok');
+    }
+  }
+
+  /* ---------- ponte a prueba: preguntas en línea ---------- */
+  function pintarPrueba(q, j){
+    return '<div class="prueba" data-q="' + j + '">' +
+      (q.caso ? '<p class="prueba__caso">' + esc(q.caso) + '</p>' : '') +
+      '<p class="prueba__enunciado">' + esc(q.enunciado) + '</p>' +
+      '<div class="opciones">' +
+        q.ops.map((o, i) =>
+          '<button class="opcion" data-resp="' + i + '">' +
+            '<span class="opcion__letra">' + (LETRAS[i] || i + 1) + '</span>' +
+            '<span class="opcion__texto">' + esc(o) + '</span></button>').join('') +
+      '</div>' +
+    '</div>';
+  }
+
+  /* Se responde una sola vez: se marca la correcta y la elegida, se
+     explica y queda en el historial como modo aprender. */
+  function responder(boton){
+    const c = capaActual; if (!c) return;
+    const caja = boton.closest('.prueba'); if (!caja || caja.dataset.hecha) return;
+    const q = c.pruebas[Number(caja.dataset.q)]; if (!q) return;
+    const elegida = Number(boton.dataset.resp);
+    const ok = elegida === q.ok;
+    caja.dataset.hecha = '1';
+
+    caja.querySelectorAll('[data-resp]').forEach(b => {
+      const i = Number(b.dataset.resp);
+      b.disabled = true;
+      if (i === q.ok) b.classList.add('correcta');
+      else if (i === elegida) b.classList.add('incorrecta');
+      else b.classList.add('apagada');
+    });
+
+    const L = i => LETRAS[i] || String(i + 1);
+    const porQueNo = !ok && q.no && q.no[elegida];
+    caja.insertAdjacentHTML('beforeend',
+      '<div class="explica">' +
+        '<div class="veredicto veredicto--' + (ok ? 'ok' : 'mal') + '">' +
+          '<span class="veredicto__sello">' + (ok ? '✓' : '✕') + '</span>' +
+          '<span><b>' + (ok ? 'Correcto' : 'Incorrecto') + '</b>' +
+          '<small>' + (ok ? 'Respuesta ' + L(q.ok) : 'Tu respuesta: ' + L(elegida) + ' · Correcta: ' + L(q.ok)) + '</small></span></div>' +
+        (q.exp
+          ? '<div class="bloque bloque--porque"><span class="eyebrow">Por qué ' + L(q.ok) + ' es la correcta</span><p>' + resaltar(q.exp) + '</p></div>'
+          : '<div class="bloque bloque--porque"><span class="eyebrow">Respuesta correcta</span><p>' +
+            L(q.ok) + '. ' + esc(q.ops[q.ok]) + '</p></div>') +
+        (porQueNo ? '<div class="bloque bloque--trampa"><span class="eyebrow">Por qué no la ' + L(elegida) + '</span><p>' + esc(q.no[elegida]) + '</p></div>' : '') +
+      '</div>');
+
+    Motor.registrar({ qid: q.id, ok, elegida, ms: Date.now() - (c.t0 || Date.now()), modo:'aprender' });
+    c.t0 = Date.now();
+    if (Motor.revisarMedallas) Motor.revisarMedallas().forEach(m => UI.tostada(m.em + ' Medalla: ' + m.nombre, 'ok'));
+  }
+
+  /* Marca en el índice la sección que se está leyendo (solo en la capa
+     del porqué, que es la que tiene índice) */
   function seguirLectura(){
     if (observador) observador.disconnect();
-    const enlaces = UI.$$('[data-ir]');
+    const enlaces = UI.$$('.capa[data-capa="porque"] [data-ir]');
     if (!enlaces.length || !window.IntersectionObserver) return;
     observador = new IntersectionObserver(entradas => {
       entradas.forEach(en => {

@@ -787,6 +787,86 @@ button.chip.on{background:var(--carbon);color:#fff}
   .texto h2{font-size:19px}
 }
 
+/* ---------- capas del tema ----------
+   Cada tema se baja por capas apiladas (vistas/apuntes.js): lo esencial,
+   el porqué, un caso real y ponte a prueba. La capa que se va se hunde
+   hacia atrás y la siguiente sube desde delante. Las capas NO llevan
+   .card: su propio transform anima el cambio y la inclinación no las toca
+   (relieve.js excluye .capas__pila > .capa). */
+.capas{display:grid;grid-template-columns:28px minmax(0,1fr);gap:22px;align-items:start}
+.capas__puntos{position:sticky;top:84px;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:18px}
+.capas__puntos::before{content:'';position:absolute;top:30px;bottom:12px;left:50%;width:2px;margin-left:-1px;
+  background:var(--linea);border-radius:2px}
+.capas__punto{position:relative;width:28px;height:28px;border:0;padding:0;background:none;cursor:pointer;
+  display:grid;place-items:center}
+.capas__punto::before{content:'';width:12px;height:12px;border-radius:50%;background:var(--hueso);
+  border:2px solid #D6C3BB;box-shadow:var(--sombra-baja);
+  transition:transform .3s var(--salida),background .3s,border-color .3s,box-shadow .3s}
+.capas__punto.hecho::before{background:var(--sangria-luz);border-color:var(--sangria-vivo)}
+.capas__punto.act::before{background:var(--sangria-vivo);border-color:var(--sangria-vivo);transform:scale(1.35);
+  box-shadow:0 0 0 4px var(--sangria-luz),4px 5px 12px rgba(122,16,40,.3)}
+.capas__punto:hover::before{border-color:var(--sangria-vivo)}
+.capas__punto:focus-visible{outline:2px solid var(--sangria-vivo);outline-offset:2px;border-radius:50%}
+
+/* La pila: perspectiva para que la capa se hunda. overflow-x:clip evita
+   que la capa que llega desde delante (algo mayor) desborde el teléfono,
+   sin crear un contenedor de scroll (el índice sticky sigue funcionando). */
+.capas__pila{position:relative;perspective:1200px;perspective-origin:50% 0;overflow-x:clip;padding-top:14px}
+/* Las capas ya pasadas asoman detrás, arriba, como hojas más hondas */
+.capas__pila::before,.capas__pila::after{content:'';position:absolute;left:0;right:0;top:14px;height:40px;
+  border-radius:var(--r-lg) var(--r-lg) 0 0;background:var(--hueso-hondo);border:1px solid var(--linea);
+  opacity:0;transition:opacity .4s var(--salida),transform .4s var(--salida);pointer-events:none}
+.capas__pila::before{transform:translateY(-7px) scaleX(.96)}
+.capas__pila::after{transform:translateY(-13px) scaleX(.92);background:#EADFD8}
+.capas__pila[data-detras="1"]::before,.capas__pila[data-detras="2"]::before,.capas__pila[data-detras="3"]::before{opacity:1}
+.capas__pila[data-detras="2"]::after,.capas__pila[data-detras="3"]::after{opacity:1}
+
+.capa{position:relative;z-index:1;background:linear-gradient(160deg,#FFFFFF,#FBF6F2);border:1px solid rgba(255,255,255,.7);
+  border-radius:var(--r-lg);box-shadow:var(--relieve-alto);padding:26px 30px 22px;
+  transform-origin:50% 0;
+  transition:transform .55s var(--salida),opacity .55s var(--salida)}
+.capa[hidden]{display:none}
+/* La que se va: queda encima del flujo mientras se hunde */
+.capa--saliendo{position:absolute;top:14px;left:0;right:0;z-index:0;pointer-events:none;
+  max-height:calc(100vh / var(--zoom, 1));overflow:hidden}
+.capa--atras{transform:translateZ(-260px) translateY(-40px);opacity:0}
+.capa--delante{transform:translateZ(90px) translateY(36px);opacity:0}
+
+.capa__nivel{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.capa__nivel b{font-family:var(--display);font-weight:650;font-size:15.5px;letter-spacing:0;text-transform:none;color:var(--tinta)}
+.capa__idea{font-family:var(--display);font-weight:650;font-size:20px;line-height:1.42;letter-spacing:-.01em;
+  color:var(--tinta);max-width:56ch;margin:0 0 6px}
+.capa__caso{font-size:15px;line-height:1.75;color:var(--tinta);max-width:64ch;margin:0}
+.capa__caso strong{font-weight:700;color:var(--sangria-tinta)}
+.capa__nota{font-size:13px;color:var(--tinta-60);margin-top:14px;max-width:64ch}
+.capa__mover{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:26px;padding-top:16px;
+  border-top:1px solid var(--linea)}
+.capa__bajar{margin-left:auto}
+.capa .lectura{max-width:none}
+
+/* Ponte a prueba: preguntas en línea */
+/* En pantallas anchas el contenido usa todo el ancho (sin agrandar letras):
+   lo esencial va en dos columnas y las preguntas se reparten en rejilla. */
+.capa__esencial{display:grid;grid-template-columns:minmax(0,1fr);gap:0 36px;align-items:start}
+@media(min-width:1200px){.capa__esencial{grid-template-columns:minmax(0,56ch) minmax(0,1fr)}.capa__esencial .recordar{margin-top:0}}
+.pruebas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:4px 32px;align-items:start}
+.prueba{padding:16px 0 6px;border-top:1px solid var(--linea)}
+.prueba__caso{font-size:14.5px;line-height:1.68;color:var(--tinta-60);margin:0 0 10px;max-width:68ch}
+.prueba__enunciado{font-family:var(--display);font-weight:650;font-size:16.5px;line-height:1.4;margin:0 0 12px;max-width:68ch}
+.prueba .opcion{padding:12px 15px}
+.prueba .explica{margin-top:14px}
+
+@media(max-width:720px){
+  .capas{grid-template-columns:22px minmax(0,1fr);gap:10px}
+  .capas__punto{width:22px}
+  .capa{padding:20px 16px 18px;border-radius:var(--r-md)}
+  .capa__mover .btn{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .capa,.capas__pila::before,.capas__pila::after,.capas__punto::before{transition:none}
+  .capa--atras,.capa--delante{transform:none}
+}
+
 
 /* ---------- Arturo ---------- */
 .arturo{
