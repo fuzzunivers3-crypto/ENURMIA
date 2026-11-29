@@ -104,15 +104,15 @@ Deno.serve(async (req) => {
   const { data: quien } = jwt ? await db.auth.getUser(jwt) : { data: null };
   const usuario = quien?.user ?? null;
 
-  /* En sandbox, PayPal solo funciona para las cuentas de PAYPAL_SANDBOX_CORREOS
-     (lista separada por comas, en los secretos). Si no, cualquiera que
-     conozca las tarjetas de prueba (publicas) se activaria una membresia
-     real gratis. Se decide por la sesion verificada, no por cabeceras como
-     Origin, que cualquier script puede falsificar. Con PAYPAL_MODO=live no aplica. */
-  const probadores = (Deno.env.get('PAYPAL_SANDBOX_CORREOS') || '')
+  /* En sandbox, PayPal solo funciona para las cuentas de PAYPAL_SANDBOX_IDS
+     (ids de usuario de Supabase separados por comas, en los secretos). Si no,
+     cualquiera que conozca las tarjetas de prueba (publicas) se activaria una
+     membresia real gratis. Se decide por el id de la sesion verificada: no
+     por cabeceras como Origin (se falsifican) ni por el correo (si la cuenta
+     se borra, otro podria registrarse con el mismo). Con PAYPAL_MODO=live no aplica. */
+  const probadores = (Deno.env.get('PAYPAL_SANDBOX_IDS') || '')
     .split(',').map(c => c.trim().toLowerCase()).filter(Boolean);
-  const permitido = MODO === 'live' ||
-    (!!usuario?.email && probadores.includes(usuario.email.toLowerCase()));
+  const permitido = MODO === 'live' || (!!usuario && probadores.includes(usuario.id.toLowerCase()));
 
   if (accion === 'config') {
     return json({ disponible: !!(CLIENT_ID && SECRETO) && permitido, clientId: CLIENT_ID, modo: MODO, moneda: 'USD', precios: PRECIOS_USD, preciosRD: PRECIOS_RD, preciosRDLista: PRECIOS_RD_LISTA });
