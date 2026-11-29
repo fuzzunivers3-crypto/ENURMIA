@@ -110,6 +110,7 @@ a{color:inherit;text-decoration:none}
   padding:12px 22px;border:none;border-radius:var(--r-sm);
   background:var(--btn-bg);color:var(--btn-fg);
   font-weight:700;font-size:14px;letter-spacing:-.01em;cursor:pointer;
+  box-shadow:-3px -3px 8px rgba(255,255,255,.9), 4px 5px 12px rgba(0,0,0,.18);
   box-shadow:-3px -3px 8px rgba(255,255,255,.9), 4px 5px 12px color-mix(in srgb,var(--btn-borde) 45%,transparent);
   transition:transform .12s var(--salida),box-shadow .12s var(--salida),filter .18s ease;
   user-select:none;
