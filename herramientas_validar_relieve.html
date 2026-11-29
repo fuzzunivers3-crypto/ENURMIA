@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Validar relieve</title>
+<body>
+<div id="dom">
+  <div class="card" id="a"><span id="span">hola</span>
+    <div class="texto"><p id="p">texto</p></div>
+    <input id="inp">
+  </div>
+  <div class="sin-relieve"><div class="card" id="b"><span id="spanb">x</span></div></div>
+  <div class="sesion"><div class="card" id="c"><span id="spanc">x</span></div></div>
+  <div class="capas__pila"><div class="capa" id="capa"><span id="spancapa">x</span>
+    <div class="card" id="dentro"><span id="spandentro">x</span></div></div></div>
+  <div class="metrica" id="m"><b id="bm">1</b></div>
+  <div class="item-lista" id="il"><i id="ii">1</i></div>
+  <button id="boton">sin tarjeta</button>
+</div>
+<script src="assets/js/relieve.js"></script>
+<script>
+(function(){
+  var g=function(i){return document.getElementById(i)};
+  var casos=[
+    ['span dentro de .card -> la card', function(){return Relieve.objetivo(g('span'))===g('a')}],
+    ['p dentro de .texto -> null', function(){return Relieve.objetivo(g('p'))===null}],
+    ['input dentro de .card -> null', function(){return Relieve.objetivo(g('inp'))===null}],
+    ['dentro de .sin-relieve -> null', function(){return Relieve.objetivo(g('spanb'))===null}],
+    ['dentro de .sesion -> null', function(){return Relieve.objetivo(g('spanc'))===null}],
+    ['.capa en .capas__pila -> null', function(){return Relieve.objetivo(g('spancapa'))===null && Relieve.objetivo(g('capa'))===null}],
+    ['.card dentro de una capa -> la card', function(){return Relieve.objetivo(g('spandentro'))===g('dentro')}],
+    ['.metrica y .item-lista', function(){return Relieve.objetivo(g('bm'))===g('m') && Relieve.objetivo(g('ii'))===g('il')}],
+    ['sin tarjeta / nodo no elemento -> null', function(){return Relieve.objetivo(g('boton'))===null && Relieve.objetivo(null)===null && Relieve.objetivo(document)===null}]
+  ];
+  var mal=0;
+  casos.forEach(function(c){var ok=false;try{ok=c[1]()}catch(e){}
+    console.log((ok?'\u2713 ':'\u2717 ')+c[0]); if(!ok)mal++;
+    var d=document.createElement('div');d.textContent=(ok?'\u2713 ':'\u2717 ')+c[0];document.body.appendChild(d);});
+  document.title=mal?'FALLA '+mal:'OK';
+})();
+</script>

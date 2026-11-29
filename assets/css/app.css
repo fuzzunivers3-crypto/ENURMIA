@@ -173,6 +173,22 @@ button.chip.on{background:var(--carbon);color:#fff}
    tarjeta; .sin-relieve se queda plano y no se inclina. */
 .flota{transform:translateZ(var(--flota,18px))}
 .sin-relieve{box-shadow:none;--inclina:0}
+/* Inclinacion (assets/js/relieve.js): la tarjeta bajo el puntero gira hasta 7 grados.
+   preserve-3d deja que sus hijos .flota floten delante. Nunca cambia tamanos de letra. */
+:is(.card,.metrica,.item-lista).inclina{
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transform-style:preserve-3d;will-change:transform;
+  transition:transform .08s linear,box-shadow .3s var(--salida);
+}
+:is(.card,.metrica,.item-lista).inclina--toque{
+  box-shadow:var(--relieve-hundido);
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(.985);
+}
+@media (prefers-reduced-motion:reduce){
+  :is(.card,.metrica,.item-lista).inclina,:is(.card,.metrica,.item-lista).inclina--toque{transform:none;transition:none}
+  .flota{transform:none}
+}
+
 
 /* ============================================================
    LOGIN
