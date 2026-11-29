@@ -1224,3 +1224,13 @@ body.sin-scroll{overflow:hidden}
 .filtros .chip{ white-space:normal; max-width:100%; text-align:left }
 .card--flota .row-b{ flex-wrap:wrap; gap:6px }
 .card--flota .chip{ white-space:normal; max-width:100% }
+
+/* Fundido corto al cambiar de modo (tema.js pone la clase ~350 ms). En reposo no hace nada. */
+@media (prefers-reduced-motion:no-preference){
+  html.tema-cambiando *{transition:background-color .3s,color .3s,border-color .3s,box-shadow .3s}
+}
+
+/* Con el boton del modo hay un icono mas en la barra: en telefono se aprieta el hueco para que quepa. */
+@media(max-width:480px){
+  .barra-sup{gap:8px}
+}

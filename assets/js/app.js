@@ -275,6 +275,7 @@ window.App = (function () {
           '<input id="buscarGlobal" placeholder="Buscar un tema: dengue, preeclampsia, hiperpotasemia…"></div>' +
         '<span class="grow"></span>' +
         '<button class="icono icono--guia" id="btnGuia" title="¿Para qué sirve esta pantalla?" aria-label="Guía de esta pantalla">?</button>' +
+        '<button class="icono" id="btnTema" type="button"></button>' +
         '<button class="icono" id="btnRachaTop" title="Racha">🔥</button>' +
         '<div class="perfil" id="perfilTop">' +
           '<span class="avatar">' + esc(d.perfil.nombre.charAt(0).toUpperCase()) + '</span>' +
@@ -299,6 +300,18 @@ window.App = (function () {
 
     document.getElementById('perfilTop').onclick = () => ir('ajustes');
     document.getElementById('btnGuia').onclick = () => { if (window.Recorrido) Recorrido.ahora(); };
+    const btnTema = document.getElementById('btnTema');
+    const pintarBtnTema = () => {
+      const oscuro = Tema.aplicado() === 'oscuro';
+      btnTema.textContent = oscuro ? '☀️' : '🌙';
+      const txt = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+      btnTema.setAttribute('aria-label', txt);
+      btnTema.title = txt;
+    };
+    pintarBtnTema();
+    btnTema.onclick = () => { Tema.alternar(); };
+    /* El modo puede cambiar por fuera (Ajustes, o el dispositivo en Automatico). */
+    new MutationObserver(pintarBtnTema).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
     document.getElementById('btnRachaTop').onclick = () => {
       UI.tostada('🔥 ' + r.racha + (r.racha === 1 ? ' día seguido' : ' días seguidos') + ' entrenando');
     };
@@ -419,6 +432,7 @@ window.App = (function () {
 
   function arrancar(){
     if (!Almacen.sesion()){ location.replace('index.html'); return; }
+    if (window.Tema) Tema.sincronizarCuenta();
     Motor.aplicarExplicaciones();
     /* Las tarjetas del material propio se rehacen al arrancar: viven en el
        progreso, no en un archivo, asi que no existen hasta que alguien las

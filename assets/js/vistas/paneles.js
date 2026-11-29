@@ -912,6 +912,7 @@ window.Vistas = (function () {
     const d = Almacen.datos();
     const s = Almacen.sesion();
     const a = d.ajustes;
+    const temaAct = window.Tema ? Tema.actual() : 'auto';
 
     V().innerHTML =
     '<div class="escalona" style="max-width:760px">' +
@@ -941,6 +942,15 @@ window.Vistas = (function () {
           '<button class="btn btn--sm" id="btnCambiarMaterias">Elegir materias</button>' +
         '</div>'
         : '') +
+
+      '<div class="card" style="margin-bottom:16px"><span class="eyebrow">Apariencia</span>' +
+        '<div class="row wrap" id="selTema" role="group" aria-label="Modo de color" style="gap:9px;margin-top:14px">' +
+          [['auto','Automático'],['claro','Claro'],['oscuro','Oscuro']].map(o =>
+            '<button type="button" class="chip' + (temaAct === o[0] ? ' on' : '') + '" data-tema-op="' + o[0] + '" aria-pressed="' + (temaAct === o[0]) + '">' + o[1] + '</button>'
+          ).join('') +
+        '</div>' +
+        '<p class="muted" style="margin:10px 0 0;font-size:13px">Automático sigue el modo de tu teléfono o computadora.</p>' +
+      '</div>' +
 
       '<div class="card" style="margin-bottom:16px"><span class="eyebrow">Cómo quieres entrenar</span>' +
         conmutador('pedirConfianza', 'Preguntar mi nivel de confianza', 'Antes de confirmar, declaras qué tan seguro estás. Acertar con poca seguridad se trata como conocimiento frágil.', a.pedirConfianza) +
@@ -983,6 +993,15 @@ window.Vistas = (function () {
 
     const btnMaterias = document.getElementById('btnCambiarMaterias');
     if (btnMaterias) btnMaterias.onclick = () => abrirSelectorMaterias(ajustes);
+
+    UI.$$('[data-tema-op]').forEach(b => b.onclick = () => {
+      Tema.poner(b.dataset.temaOp);
+      UI.$$('[data-tema-op]').forEach(x => {
+        const on = x === b;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', String(on));
+      });
+    });
 
     UI.$$('[data-ajuste]').forEach(b => b.onclick = () => {
       const k = b.dataset.ajuste;

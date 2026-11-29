@@ -61,8 +61,21 @@
     if (esquema) esquema.setAttribute('content', modo === 'oscuro' ? 'dark' : 'light');
   }
 
+  /* Fundido corto al cambiar a mano (el CSS lo anima solo con movimiento permitido). */
+  let temporizador = null;
+  function fundido() {
+    try {
+      if (typeof document === 'undefined') return;
+      const raiz = document.documentElement;
+      raiz.classList.add('tema-cambiando');
+      clearTimeout(temporizador);
+      temporizador = setTimeout(function () { raiz.classList.remove('tema-cambiando'); }, 350);
+    } catch (e) {}
+  }
+
   function poner(pref) {
     if (!valida(pref)) pref = 'auto';
+    fundido();
     try { window.localStorage.setItem(LLAVE, pref); } catch (e) {}
     aplicar(pref);
     try {

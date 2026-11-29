@@ -31,5 +31,32 @@ igual("elegir('basura',undefined)", T.elegir('basura', undefined), 'auto');
 igual("elegir('basura','oscuro')", T.elegir('basura', 'oscuro'), 'oscuro');
 igual("elegir('auto','oscuro')", T.elegir('auto', 'oscuro'), 'auto');
 
-console.log(fallos ? '\n' + fallos + ' fallo(s)' : '\nTodo bien.');
-process.exit(fallos ? 1 : 0);
+/* ---------- poner() y sincronizarCuenta() con un Almacen falso ---------- */
+const memoria = {};
+global.localStorage = { getItem: k => (k in memoria ? memoria[k] : null), setItem: (k, v) => { memoria[k] = String(v); } };
+let guardados = 0;
+const datosFalsos = { ajustes: {} };
+global.Almacen = { datos: () => datosFalsos, guardar: () => { guardados++; } };
+T.poner('oscuro');
+igual("poner('oscuro') -> ajustes.tema", datosFalsos.ajustes.tema, 'oscuro');
+igual("poner('oscuro') -> localStorage", memoria['enurmia-tema'], 'oscuro');
+igual("poner('oscuro') guarda una vez", guardados, 1);
+datosFalsos.ajustes.tema = 'claro';
+memoria['enurmia-tema'] = 'oscuro';
+T.sincronizarCuenta();
+igual("sincronizarCuenta: la cuenta 'claro' manda sobre local", memoria['enurmia-tema'], 'claro');
+delete datosFalsos.ajustes.tema;
+memoria['enurmia-tema'] = 'oscuro';
+T.sincronizarCuenta();
+igual("sincronizarCuenta: cuenta sin tema conserva el local", memoria['enurmia-tema'], 'oscuro');
+
+/* ---------- el fundido: poner() marca <html> un momento ---------- */
+const clases = new Set(); const attrs = {};
+global.document = { documentElement: { classList: { add: c => clases.add(c), remove: c => clases.delete(c) }, setAttribute: (k, v) => { attrs[k] = v; }, getAttribute: k => attrs[k] || null }, querySelector: () => null };
+T.poner('claro');
+igual("poner() activa tema-cambiando", clases.has('tema-cambiando'), true);
+setTimeout(() => {
+  igual("tema-cambiando se quita solo", clases.has('tema-cambiando'), false);
+  console.log(fallos ? '\n' + fallos + ' fallo(s)' : '\nTodo bien.');
+  process.exit(fallos ? 1 : 0);
+}, 600);
