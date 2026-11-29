@@ -99,24 +99,28 @@ Deno.serve(async (req) => {
   const cuerpo = await req.json().catch(() => ({}));
   const accion = String(cuerpo.accion || '');
 
-  /* En sandbox, PayPal solo funciona desde localhost. Si no, cualquiera que
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '');
+  const { data: quien } = jwt ? await db.auth.getUser(jwt) : { data: null };
+  const usuario = quien?.user ?? null;
+
+  /* En sandbox, PayPal solo funciona para las cuentas de PAYPAL_SANDBOX_CORREOS
+     (lista separada por comas, en los secretos). Si no, cualquiera que
      conozca las tarjetas de prueba (publicas) se activaria una membresia
-     real gratis desde la web publicada. Con PAYPAL_MODO=live esto no aplica. */
-  const origen = req.headers.get('Origin') || '';
-  const local = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origen);
-  const permitido = MODO === 'live' || local;
+     real gratis. Se decide por la sesion verificada, no por cabeceras como
+     Origin, que cualquier script puede falsificar. Con PAYPAL_MODO=live no aplica. */
+  const probadores = (Deno.env.get('PAYPAL_SANDBOX_CORREOS') || '')
+    .split(',').map(c => c.trim().toLowerCase()).filter(Boolean);
+  const permitido = MODO === 'live' ||
+    (!!usuario?.email && probadores.includes(usuario.email.toLowerCase()));
 
   if (accion === 'config') {
     return json({ disponible: !!(CLIENT_ID && SECRETO) && permitido, clientId: CLIENT_ID, modo: MODO, moneda: 'USD', precios: PRECIOS_USD, preciosRD: PRECIOS_RD, preciosRDLista: PRECIOS_RD_LISTA });
   }
   if (!CLIENT_ID || !SECRETO) return json({ error: 'El pago con PayPal todavía no está configurado.' }, 503);
-  if (!permitido) return json({ error: 'El pago con PayPal todavía no está disponible. Escríbenos por WhatsApp.' }, 503);
 
-  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-  const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '');
-  const { data: quien } = await db.auth.getUser(jwt);
-  const usuario = quien?.user;
   if (!usuario) return json({ error: 'Entra en tu cuenta para pagar.' }, 401);
+  if (!permitido) return json({ error: 'El pago con PayPal todavía no está disponible. Escríbenos por WhatsApp.' }, 503);
 
   /* ---------- crear la orden ---------- */
   if (accion === 'crear') {
