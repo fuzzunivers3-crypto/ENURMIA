@@ -27,3 +27,4 @@ supabase/.temp/
 
 # Lista de correos de estudiantes (datos personales, nunca a la web)
 correos/
+PRUEBA_PAYPAL_CUENTA.txt

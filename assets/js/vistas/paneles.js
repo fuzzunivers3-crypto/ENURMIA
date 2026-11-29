@@ -313,7 +313,7 @@ window.Vistas = (function () {
         : '<h3 style="font-size:21px;margin-bottom:6px">Elige tus materias</h3>' +
           '<p class="muted" style="font-size:13.5px;margin-bottom:16px">Marca las que estás cursando o quieres repasar. ' +
           'Puedes tomar un bloque completo o combinar materias sueltas, y cambiarlo cuando quieras.</p>') +
-      '<div style="max-height:50vh;overflow-y:auto;padding-right:4px">' + secciones + '</div>' +
+      '<div style="max-height:calc(50vh / var(--zoom, 1));overflow-y:auto;padding-right:4px">' + secciones + '</div>' +
       '<div class="row" style="margin-top:14px;gap:9px">' +
         (primeraVez
           ? '<button type="button" class="btn btn--fantasma grow" id="msDespues">Lo haré después</button>'
@@ -1117,7 +1117,12 @@ window.Vistas = (function () {
         'está intacto. Para volver a los simulacros, las preguntas y las flashcards, ' +
         'renueva tu membresía.</p></div>' +
 
-      '<div class="card" style="padding:26px;max-width:620px">' +
+      /* Dos caminos lado a lado en pantallas anchas: el ticket de PayPal
+         (solo ENURMIA, se rellena abajo si PayPal esta disponible) y
+         WhatsApp + codigo. Si no hay PayPal, WhatsApp ocupa todo. */
+      '<div class="renovar renovar--solo" id="renovar">' +
+      '<div class="renovar__pp hidden" id="renovarPayPal"></div>' +
+      '<div class="card renovar__wa" style="padding:26px">' +
         '<b style="font-size:15px">Renovar por WhatsApp</b>' +
         '<p class="muted" style="font-size:13.5px;margin:8px 0 18px">' +
           'Escríbenos, te pasamos el número de cuenta y al confirmar el pago ' +
@@ -1146,6 +1151,7 @@ window.Vistas = (function () {
           '</div>' +
           '<div id="avisoRenovar"></div>' +
         '</div>' +
+      '</div>' +
       '</div>';
 
     const btn = document.getElementById('btnRenovar');
@@ -1167,6 +1173,34 @@ window.Vistas = (function () {
       caja.innerHTML = '<div class="aviso aviso--ok">Membresía activa. Recargando…</div>';
       setTimeout(() => location.reload(), 900);
     };
+
+    renovarConPayPal();
+  }
+
+  /* Ticket de PayPal en la pantalla de renovar (solo ENURMIA). Si PayPal
+     no esta configurado o no carga, se queda escondido y WhatsApp ocupa
+     todo el ancho. */
+  async function renovarConPayPal(){
+    if (Almacen.programa() === 'unirm' || typeof PagoPayPal === 'undefined') return;
+    const sitio = document.getElementById('renovarPayPal');
+    if (!sitio) return;
+    sitio.classList.remove('hidden');
+    document.getElementById('renovar').classList.remove('renovar--solo');
+    const listo = await PagoPayPal.panel(sitio, {
+      inicial: 'anual',
+      alPagar: r => {
+        const nota = document.createElement('div');
+        nota.className = 'aviso aviso--ok';
+        nota.style.marginTop = '12px';
+        nota.textContent = 'Membresía activa hasta el ' + UI.fecha(new Date(r.vence + 'T00:00:00').getTime()) + '. Recargando…';
+        sitio.appendChild(nota);
+        setTimeout(() => location.reload(), 1400);
+      }
+    });
+    if (!listo && document.getElementById('renovarPayPal') === sitio){
+      sitio.classList.add('hidden');
+      document.getElementById('renovar').classList.add('renovar--solo');
+    }
   }
 
   return { inicio, entrenar, simulacro, desafio, razonar, biblioteca, progreso,

@@ -15,7 +15,7 @@
 .mp-hero::after{content:"";position:absolute;inset:auto -40px -60px auto;width:260px;height:260px;border-radius:50%;
   background:radial-gradient(circle,rgba(255,179,193,.18),transparent 70%)}
 .mp-hero .eyebrow{color:var(--jg-rosa-300)}
-.mp-hero h1{color:#fff;margin:6px 0 6px;font-size:clamp(26px,4vw,38px)}
+.mp-hero h1{color:#fff;margin:6px 0 6px;font-size:clamp(26px,calc(4vw / var(--zoom, 1)),38px)}
 .mp-hero p{color:rgba(255,255,255,.82);margin:0 0 18px;max-width:560px;line-height:1.55}
 .mp-ecg{position:absolute;right:24px;top:22px;width:160px;opacity:.5}
 .mp-ecg path{stroke:var(--jg-rosa);stroke-width:3;fill:none;stroke-dasharray:420;stroke-dashoffset:420;animation:mpEcg 3.2s var(--salida) .2s forwards}
@@ -51,7 +51,7 @@
   box-shadow:0 18px 44px rgba(71,6,28,.25)}
 .jg-zona__cab{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
 .jg-zona__eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--jg-rosa-300);margin:0}
-.jg-zona__titulo{color:#fff;margin:4px 0 4px;font-size:clamp(20px,3vw,26px)}
+.jg-zona__titulo{color:#fff;margin:4px 0 4px;font-size:clamp(20px,calc(3vw / var(--zoom, 1)),26px)}
 .jg-zona__sub{color:rgba(255,255,255,.78);margin:0;font-size:14px;line-height:1.5}
 .jg-zona__juegos{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
 .jg-zona__luego{display:inline-block;margin-top:14px;color:var(--jg-rosa-300);font-weight:700;font-size:13.5px;text-decoration:none}
@@ -82,7 +82,7 @@ body.jg-abierto{overflow:hidden}
 .jg-velo{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;
   background:radial-gradient(90% 70% at 50% 0%,rgba(138,26,62,.55),transparent 60%),rgba(20,4,12,.92);backdrop-filter:blur(6px);animation:jgFade .25s var(--salida)}
 @keyframes jgFade{from{opacity:0}}
-.jg-pantalla{position:relative;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:28px;padding:16px 18px 22px;color:#fff;
+.jg-pantalla{position:relative;width:min(640px,100%);max-height:calc(calc(100vh / var(--zoom, 1)) - 32px);overflow:auto;border-radius:28px;padding:16px 18px 22px;color:#fff;
   background:linear-gradient(170deg,var(--jg-vino-600),var(--jg-vino) 45%,var(--jg-vino-800));border:1px solid rgba(249,111,137,.3);
   box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 60px rgba(249,111,137,.15)}
 .jg-hud{display:flex;align-items:center;justify-content:space-between;gap:10px}

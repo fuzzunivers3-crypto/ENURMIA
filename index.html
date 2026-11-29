@@ -22,7 +22,9 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ENURMIA","alternateName":["ENURM IA","UNIRMIA"],"url":"https://www.enurmia.dpdns.org/","inLanguage":"es","description":"Plataforma de preparación para el ENURM y la carrera de medicina en República Dominicana."}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"ENURMIA","url":"https://www.enurmia.dpdns.org/","logo":"https://www.enurmia.dpdns.org/assets/img/logo-enurmia.png","slogan":"Tu ruta en medicina","areaServed":{"@type":"Country","name":"República Dominicana"},"email":"enurmia.rd@gmail.com"}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236E0F1F'/><path d='M12 55h16l7-18 10 34 8-22 6 12h29' stroke='white' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<script src="assets/js/escala.js"></script>
 <link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/pago.css">
 <style>
   /* Selector de programa. Vive solo en la pantalla de entrada, asi que se
      queda aqui y no ensucia la hoja de estilos de la aplicacion. */
@@ -126,6 +128,9 @@
   .pago__col--qr{ text-align:center; }
   .pago__paso{ font-size:12.5px; font-weight:800; }
   .pago__nota{ font-size:11.5px; color:var(--tinta-60); line-height:1.35; }
+  /* PayPal (solo ENURMIA): va primero porque activa al momento, sin codigo.
+     El ticket (assets/css/pago.css) recorta su troquel con el color de la caja. */
+  .pago-pp{ margin:4px 0 2px; --cobro-fondo:var(--papel,#fff); }
   .pago__qr{
     width:100%; max-width:150px; height:auto; margin:0 auto; display:block;
     border:1.5px solid var(--linea, rgba(0,0,0,.12)); border-radius:10px; padding:7px;
@@ -348,6 +353,13 @@
       <h2>Activa tu membresía</h2>
       <p class="membresia-velo__sub">Plan elegido: <b id="planElegido"></b></p>
 
+      <!-- Solo ENURMIA. Se esconde tambien si PayPal no esta configurado o
+           no carga: entonces queda la via de WhatsApp de siempre. -->
+      <div id="bloquePayPal" class="hidden">
+        <div id="cajaPayPal" class="pago-pp"></div>
+        <div class="plan__sep"><span>o paga por transferencia</span></div>
+      </div>
+
       <div class="pago">
         <div class="pago__col">
           <p class="pago__paso"><b>1.</b> Escríbenos por WhatsApp</p>
@@ -381,6 +393,7 @@
 <!-- SDK de Supabase servido en local: sin CDN, sin riesgo de que cambie bajo los pies, y disponible sin internet -->
 <script src="assets/js/vendor/supabase.js"></script>
 <script src="assets/js/nube.js"></script>
+<script src="assets/js/paypal.js"></script>
 <script src="assets/js/almacen.js"></script>
 <script>
 (function(){
@@ -669,7 +682,34 @@
     $('#btnWhatsApp').href = 'https://wa.me/' + WHATSAPP + '?text=' +
                              encodeURIComponent(textoWhatsApp(plan, b.dataset.precio));
     verPaso('pagar');
+    mostrarPayPal(plan);
   });
+
+  /* PayPal en el paso de pagar, SOLO para ENURMIA (UNIRMIA sigue por
+     WhatsApp). Si no carga (sin configurar, bloqueador, sin internet) el
+     bloque se queda escondido y se paga por WhatsApp como siempre.
+     `turno` evita que un plan elegido antes pinte sus botones encima del
+     plan elegido despues. */
+  let turnoPayPal = 0;
+  async function mostrarPayPal(plan){
+    const turno = ++turnoPayPal;
+    const bloque = $('#bloquePayPal');
+    bloque.classList.add('hidden');
+    $('#cajaPayPal').innerHTML = '';
+    if (!plan || programa !== 'enurm' || typeof PagoPayPal === 'undefined') return;
+    bloque.classList.remove('hidden');
+    const listo = await PagoPayPal.panel($('#cajaPayPal'), {
+      planes: [plan], inicial: plan,
+      alPagar: r => {
+        const nota = document.createElement('div');
+        $('#cajaPayPal').appendChild(nota);
+        pasar(nota, 'Membresía activa hasta el ' +
+          new Date(r.vence + 'T00:00:00').toLocaleDateString('es-DO',
+            { day:'numeric', month:'long', year:'numeric' }) + '. Entrando…');
+      }
+    });
+    if (turno === turnoPayPal && !listo) bloque.classList.add('hidden');
+  }
 
   $('#volverPlanes').onclick = () => verPaso('elegir');
 
@@ -678,6 +718,7 @@
     $('#planElegido').textContent = 'el que ya pagaste';
     $('#btnWhatsApp').href = 'https://wa.me/' + WHATSAPP;
     verPaso('pagar');
+    mostrarPayPal(null);
     $('#codigoAcceso').focus();
   };
 

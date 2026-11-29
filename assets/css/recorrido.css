@@ -12,7 +12,7 @@
 .rec__foco--nada{left:50%!important;top:50%!important;width:0!important;height:0!important;box-shadow:0 0 0 9999px rgba(22,16,15,.66)}
 
 .rec__tarjeta{
-  position:fixed;width:min(370px,calc(100vw - 24px));padding:18px 18px 14px;
+  position:fixed;width:min(370px,calc(calc(100vw / var(--zoom, 1)) - 24px));padding:18px 18px 14px;
   background:var(--papel);border-radius:var(--r-lg);box-shadow:var(--sombra-alta);
   border:1px solid var(--linea);color:var(--tinta);
   transition:left .35s var(--salida),top .35s var(--salida);
