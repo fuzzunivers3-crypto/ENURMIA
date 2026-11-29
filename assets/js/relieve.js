@@ -12,7 +12,7 @@
   var MAX_TOQUE = 4;    // grados al pulsar con el dedo
   var RETRASO_TOQUE = 70; // ms: si en ese tiempo hay scroll, no se llega a inclinar
 
-  var CANDIDATA = '.card, .metrica, .item-lista';
+  var CANDIDATA = '.card, .metrica, .item-lista, .apunte, .hoja';
   var EXCLUIDO = '.texto, .sin-relieve, input, textarea, select, .sesion';
   var CAPA = '.capas__pila > .capa';
 

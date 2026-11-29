@@ -13,6 +13,8 @@
     <div class="card" id="dentro"><span id="spandentro">x</span></div></div></div>
   <div class="metrica" id="m"><b id="bm">1</b></div>
   <div class="item-lista" id="il"><i id="ii">1</i></div>
+  <div class="apunte" id="ap"><span id="spap">t</span></div>
+  <div class="hoja" id="ho"><span id="spho">t</span></div>
   <button id="boton">sin tarjeta</button>
 </div>
 <script src="assets/js/relieve.js"></script>
@@ -28,6 +30,7 @@
     ['.capa en .capas__pila -> null', function(){return Relieve.objetivo(g('spancapa'))===null && Relieve.objetivo(g('capa'))===null}],
     ['.card dentro de una capa -> la card', function(){return Relieve.objetivo(g('spandentro'))===g('dentro')}],
     ['.metrica y .item-lista', function(){return Relieve.objetivo(g('bm'))===g('m') && Relieve.objetivo(g('ii'))===g('il')}],
+    ['.apunte y .hoja', function(){return Relieve.objetivo(g('spap'))===g('ap') && Relieve.objetivo(g('spho'))===g('ho')}],
     ['sin tarjeta / nodo no elemento -> null', function(){return Relieve.objetivo(g('boton'))===null && Relieve.objetivo(null)===null && Relieve.objetivo(document)===null}]
   ];
   var mal=0;
