@@ -68,24 +68,72 @@
 .cobro__cuerpo{ padding:18px 22px 20px; }
 
 .cobro__planes{
-  display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:4px; margin-bottom:16px;
-  border-radius:14px; background:var(--hueso-hondo,#F1E9E3);
+  display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:18px;
 }
+/* Cada plan es una ficha con relieve: cara clara con luz arriba, canto
+   inferior mas oscuro y sombra. La elegida se "hunde" en vino y brilla. */
 .cobro__planes button{
-  font:inherit; font-size:12.5px; font-weight:700; color:var(--tinta-60,#6B5F5A);
-  padding:9px 4px; border:0; border-radius:10px; background:transparent; cursor:pointer;
-  display:flex; flex-direction:column; align-items:center; gap:1px; line-height:1.15;
-  transition:background .15s, color .15s;
+  position:relative; font:inherit; cursor:pointer; color:var(--tinta,#1D1512);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  min-height:62px; padding:12px 4px 10px; border-radius:14px;
+  border:1px solid rgba(110,15,31,.12);
+  background:linear-gradient(180deg, #FFFFFF 0%, #FBF5F2 100%);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.9) inset,
+    0 -2px 0 rgba(110,15,31,.06) inset,
+    0 3px 0 rgba(110,15,31,.10),
+    0 8px 16px -10px rgba(74,8,18,.35);
+  transition:transform .14s cubic-bezier(.2,.8,.2,1), box-shadow .14s, background .2s, color .2s;
 }
-.cobro__planes button small{ font-size:10.5px; font-weight:700; color:var(--sangria-vivo,#B31331); }
-.cobro__planes button:hover{ color:var(--tinta,#1D1512); }
+.cobro__planes button span{ font-size:13px; font-weight:800; letter-spacing:-.01em; }
+.cobro__planes button small{ font-size:11px; font-weight:700; color:var(--tinta-60,#6B5F5A); font-variant-numeric:tabular-nums; }
+.cobro__planes button em{
+  position:absolute; top:-8px; right:-4px; font-style:normal; font-size:10px; font-weight:800;
+  padding:2px 6px; border-radius:999px; color:#fff;
+  background:linear-gradient(180deg, #D61E46, #B31331);
+  box-shadow:0 3px 8px -2px rgba(179,19,49,.55);
+}
+.cobro__planes button:hover{
+  transform:translateY(-2px);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.9) inset,
+    0 -2px 0 rgba(110,15,31,.06) inset,
+    0 5px 0 rgba(110,15,31,.10),
+    0 14px 22px -12px rgba(74,8,18,.45);
+}
+.cobro__planes button:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(110,15,31,.12), 0 4px 10px -8px rgba(74,8,18,.4); }
 .cobro__planes button[aria-pressed="true"]{
-  background:var(--papel,#fff); color:var(--cobro-vino);
-  box-shadow:0 1px 2px rgba(74,8,18,.12), 0 0 0 1px rgba(110,15,31,.14);
+  color:#fff; border-color:transparent; transform:translateY(1px);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(249,111,137,.45), transparent 60%),
+    linear-gradient(180deg, #9A1434 0%, #6E0F1F 100%);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.22) inset,
+    0 -3px 8px rgba(40,3,10,.35) inset,
+    0 2px 0 #4A0812,
+    0 10px 22px -8px rgba(179,19,49,.6);
 }
-.cobro__planes button:focus-visible{ outline:2px solid var(--sangria-vivo,#B31331); outline-offset:1px; }
+.cobro__planes button[aria-pressed="true"] small{ color:rgba(255,255,255,.78); }
+.cobro__planes button:focus-visible{ outline:2px solid var(--sangria-vivo,#B31331); outline-offset:2px; }
+
+/* Mientras PayPal confirma: el ticket se atenua y sale un aviso con giro,
+   para que nunca parezca que se quedo trabado. */
+.cobro__espera{
+  display:none; align-items:center; justify-content:center; gap:10px;
+  position:absolute; inset:0; z-index:5; border-radius:var(--cobro-r);
+  background:rgba(250,246,242,.82); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+  font-size:14px; font-weight:700; color:var(--cobro-vino);
+}
+.cobro__espera span{
+  width:18px; height:18px; border-radius:50%;
+  border:2.5px solid rgba(110,15,31,.2); border-top-color:var(--cobro-vino);
+  animation:cobro-gira .8s linear infinite;
+}
+@keyframes cobro-gira{ to{ transform:rotate(360deg); } }
+.cobro.procesando .cobro__espera{ display:flex; }
 
 .cobro__botones{ position:relative; z-index:0; min-height:104px; }
+.cobro__botones .cobro__carga + *{ margin-top:0; }
 .cobro__carga{
   height:104px; border-radius:12px;
   background:linear-gradient(90deg, rgba(110,15,31,.05), rgba(110,15,31,.10), rgba(110,15,31,.05));
@@ -114,10 +162,11 @@
   .cobro__cabeza{ padding:18px 18px 20px; }
   .cobro__cuerpo{ padding:16px 18px 18px; }
   .cobro__monto strong{ font-size:46px; }
-  .cobro__planes{ grid-template-columns:repeat(2,1fr); }
+  .cobro__planes{ grid-template-columns:repeat(2,1fr); gap:10px; }
 }
 @media (prefers-reduced-motion:reduce){
-  .cobro__monto.cambia, .cobro__carga{ animation:none; }
+  .cobro__monto.cambia, .cobro__carga, .cobro__espera span{ animation:none; }
+  .cobro__planes button{ transition:none; }
 }
 
 /* ---------- pantalla de renovar (app) ---------- */

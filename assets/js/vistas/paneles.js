@@ -1203,6 +1203,8 @@ window.Vistas = (function () {
 
     const btn = document.getElementById('btnRenovarPP');
     if (!btn) return;
+    // Que el ticket salga al instante al pulsar Renovar.
+    if (typeof PagoPayPal !== 'undefined') PagoPayPal.precargar();
     btn.onclick = async () => {
       const sitio = document.getElementById('miPlanPago');
       if (!sitio.classList.contains('hidden')){ sitio.classList.add('hidden'); sitio.innerHTML = ''; return; }

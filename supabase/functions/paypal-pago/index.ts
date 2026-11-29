@@ -76,6 +76,15 @@ async function paypal(ruta: string, metodo: 'GET' | 'POST', cuerpo?: unknown, id
   return { ok: r.ok, status: r.status, datos };
 }
 
+/* El correo al admin no debe hacer esperar al estudiante: se manda en
+   segundo plano (EdgeRuntime.waitUntil mantiene viva la funcion hasta que
+   sale). Antes la respuesta del pago esperaba a Brevo. */
+function enSegundoPlano(p: Promise<unknown>) {
+  // deno-lint-ignore no-explicit-any
+  const rt = (globalThis as any).EdgeRuntime;
+  if (rt?.waitUntil) rt.waitUntil(p); else p.catch(() => {});
+}
+
 async function avisarAdmin(asunto: string, texto: string) {
   const clave = Deno.env.get('BREVO_API_KEY');
   if (!clave) return;
@@ -101,7 +110,9 @@ Deno.serve(async (req) => {
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '');
-  const { data: quien } = jwt ? await db.auth.getUser(jwt) : { data: null };
+  // En live, 'config' no necesita saber quien es: se ahorra la consulta a Auth.
+  const hacePalta = !(accion === 'config' && MODO === 'live');
+  const { data: quien } = (jwt && hacePalta) ? await db.auth.getUser(jwt) : { data: null };
   const usuario = quien?.user ?? null;
 
   /* En sandbox, PayPal solo funciona para las cuentas de PAYPAL_SANDBOX_IDS
@@ -199,9 +210,9 @@ Deno.serve(async (req) => {
     }
 
     if (!act.repetida) {
-      await avisarAdmin(`Nuevo pago PayPal — ENURMIA ${NOMBRE[pago.plan]}`,
+      enSegundoPlano(avisarAdmin(`Nuevo pago PayPal — ENURMIA ${NOMBRE[pago.plan]}`,
         `${usuario.email} pagó US$${valor.toFixed(2)} con PayPal (${pagador || 'sin correo'}).\n` +
-        `Plan: ${NOMBRE[pago.plan]} · vence el ${act.vence}.\nOrden: ${orden} · cobro: ${cap.id} · modo: ${MODO}`);
+        `Plan: ${NOMBRE[pago.plan]} · vence el ${act.vence}.\nOrden: ${orden} · cobro: ${cap.id} · modo: ${MODO}`));
     }
     return json({ ok: true, plan: act.plan, vence: act.vence });
   }

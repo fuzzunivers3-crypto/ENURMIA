@@ -22,6 +22,8 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ENURMIA","alternateName":["ENURM IA","UNIRMIA"],"url":"https://www.enurmia.dpdns.org/","inLanguage":"es","description":"Plataforma de preparación para el ENURM y la carrera de medicina en República Dominicana."}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"ENURMIA","url":"https://www.enurmia.dpdns.org/","logo":"https://www.enurmia.dpdns.org/assets/img/logo-enurmia.png","slogan":"Tu ruta en medicina","areaServed":{"@type":"Country","name":"República Dominicana"},"email":"enurmia.rd@gmail.com"}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236E0F1F'/><path d='M12 55h16l7-18 10 34 8-22 6 12h29' stroke='white' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://www.paypal.com">
+<link rel="preconnect" href="https://msxvpyddpqxmnhosgxnw.supabase.co" crossorigin>
 <link rel="stylesheet" href="assets/css/app.css">
 <link rel="stylesheet" href="assets/css/pago.css">
 <link rel="stylesheet" href="assets/css/acceso.css">
@@ -168,6 +170,10 @@
   <section class="acceso__arte">
     <!-- Prismas triangulares de cristal rojo flotando (decorativos). Estilos en
          assets/css/acceso.css: los pequenos van al fondo, desenfocados; los grandes delante. -->
+    <!-- Aurora: franjas de luz difuminadas que cruzan el vino de un lado a
+         otro, muy despacio. Estilos en assets/css/acceso.css. -->
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
     <div class="vesiculas" aria-hidden="true">
       <span class="vesicula" style="--t:118px;--x:72%;--y:14%;--d:22s;--r:-4s;--dx:26px;--dy:-40px;--o:0.95;--b:0px;--g:-12deg"><i></i></span>
       <span class="vesicula vesicula--b" style="--t:64px;--x:58%;--y:62%;--d:19s;--r:-9s;--dx:-22px;--dy:-30px;--o:0.9;--b:0px;--g:24deg"><i></i></span>
@@ -194,12 +200,6 @@
       <p class="eyebrow" style="color:rgba(255,255,255,.5)" id="lemaCeja">Preparación para la residencia médica</p>
       <h1 id="lemaTitulo">No estudies para recordar respuestas. Entrena para <em>decidir</em>.</h1>
       <p id="lemaTexto">Cada pregunta te devuelve el dato clave, por qué fallaron las otras opciones y de qué fuente sale la conducta correcta.</p>
-
-      <div class="acceso__trazo">
-        <svg class="ecg" viewBox="0 0 600 60" preserveAspectRatio="none" style="--dash:900">
-          <path d="M0 30 H80 L92 30 L100 12 L110 48 L120 30 H180 L192 30 L200 10 L212 50 L222 30 H300 L312 30 L320 12 L330 48 L340 30 H420 L432 30 L440 10 L452 50 L462 30 H600"/>
-        </svg>
-      </div>
 
       <div class="acceso__pilares">
         <span id="pilar1">Aprender</span><span id="pilar2">Razonar</span><span id="pilar3">Decidir</span><span id="pilar4">Medir</span>
@@ -731,6 +731,14 @@
   }
 
   $('#volverPlanes').onclick = () => verPaso('elegir');
+
+  /* PayPal (solo ENURMIA): se adelanta la funcion del servidor y el script
+     de PayPal mientras el estudiante esta en esta pagina, para que el
+     ticket y los botones salgan al instante cuando elija un plan. */
+  function precargarPayPal(){
+    if (programa === 'enurm' && typeof PagoPayPal !== 'undefined') PagoPayPal.precargar();
+  }
+  (window.requestIdleCallback || (f => setTimeout(f, 1200)))(precargarPayPal);
 
   $('#abrirCanje').onclick = e => {
     e.preventDefault();

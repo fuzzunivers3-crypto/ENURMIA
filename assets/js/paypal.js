@@ -10,6 +10,7 @@
    vencida de la app. Necesita nube.js cargado antes.
 
      PagoPayPal.config()  -> {disponible, precios, preciosRD, modo}
+     PagoPayPal.precargar()  -> adelanta funcion + script de PayPal
      PagoPayPal.panel(caja, {planes, inicial, alPagar})  -> true / false
        planes: ['mensual'] para un plan fijo, o varios para elegir.
        Devuelve false si PayPal no esta configurado o no carga: quien
@@ -23,13 +24,34 @@ const PagoPayPal = (() => {
   const CORTO  = { mensual:'1 mes', trimestral:'3 meses', semestral:'6 meses', anual:'1 año' };
   const ORDEN  = ['mensual', 'trimestral', 'semestral', 'anual'];
 
+  /* La configuracion (precios, client-id) casi nunca cambia: se guarda 10
+     minutos en sessionStorage para que el ticket salga al instante en vez
+     de esperar a que la funcion del servidor despierte (hasta 1,4 s). */
+  const CLAVE_CFG = 'enurmia.paypal.cfg', VIDA_CFG = 10 * 60 * 1000;
   function config(){
     if (!cfg){
+      try {
+        const g = JSON.parse(sessionStorage.getItem(CLAVE_CFG) || 'null');
+        if (g && g.c && Date.now() - g.t < VIDA_CFG) cfg = Promise.resolve(g.c);
+      } catch (e) {}
+    }
+    if (!cfg){
       cfg = Nube.invocar('paypal-pago', { accion:'config' })
-        .then(c => (c && c.precios) ? c : { disponible:false })
+        .then(c => {
+          c = (c && c.precios) ? c : { disponible:false };
+          if (c.disponible) try { sessionStorage.setItem(CLAVE_CFG, JSON.stringify({ t: Date.now(), c })); } catch (e) {}
+          return c;
+        })
         .catch(() => { cfg = null; return { disponible:false }; });
     }
     return cfg;
+  }
+
+  /* Adelanta el trabajo lento (despertar la funcion y bajar el script de
+     PayPal) mientras el estudiante todavia esta leyendo, para que al pulsar
+     un plan los botones ya esten listos. No pinta nada. */
+  function precargar(){
+    return config().then(c => (c && c.disponible) ? cargarSdk(c.clientId).catch(() => null) : null);
   }
 
   function cargarSdk(clientId){
@@ -94,10 +116,13 @@ const PagoPayPal = (() => {
           (planes.length > 1
             ? '<div class="cobro__planes" role="group" aria-label="Elige tu plan">' +
                 planes.map(p => '<button type="button" data-plan="' + p + '" aria-pressed="false">' +
-                  esc(CORTO[p]) + (p === 'anual' ? '<small>−20 %</small>' : '') + '</button>').join('') +
+                  (p === 'anual' ? '<em>−20 %</em>' : '') +
+                  '<span>' + esc(CORTO[p]) + '</span>' +
+                  '<small>US$' + Number(c.precios[p]).toFixed(2) + '</small></button>').join('') +
               '</div>'
             : '') +
           '<div class="cobro__botones" data-c="botones"><div class="cobro__carga"></div></div>' +
+          '<div class="cobro__espera" aria-hidden="true"><span></span>Confirmando tu pago con PayPal…</div>' +
           '<div class="cobro__aviso" data-c="aviso" role="status"></div>' +
           '<ul class="cobro__garantias">' +
             '<li>' + ICONO.rayo + '<span><b>Sin códigos ni esperas.</b> Entras a practicar en cuanto se confirma el pago.</span></li>' +
@@ -128,13 +153,13 @@ const PagoPayPal = (() => {
     try { pp = await cargarSdk(c.clientId); } catch (e) { caja.innerHTML = ''; return false; }
     if (!pp || !pp.Buttons){ caja.innerHTML = ''; return false; }
 
-    let actuales = null, turno = 0;
+    /* Los botones se pintan UNA vez. createOrder lee `plan` en el momento
+       del clic, asi que cambiar de plan solo cambia la cabeza del ticket:
+       antes se cerraban y se volvian a pintar los botones de PayPal en cada
+       cambio y eso tardaba uno o dos segundos. */
+    const procesando = si => ticket.classList.toggle('procesando', !!si);
     async function montarBotones(){
-      const mio = ++turno;
-      if (actuales){ try { await actuales.close(); } catch (e) {} actuales = null; }
-      if (mio !== turno) return true;
       const sitio = $c('botones');
-      sitio.innerHTML = '';
       const b = pp.Buttons({
         style: { layout:'vertical', shape:'pill', color:'black', label:'pay', height:48, tagline:false },
 
@@ -146,10 +171,11 @@ const PagoPayPal = (() => {
         },
 
         onApprove: async (datos, acciones) => {
-          aviso('Confirmando tu pago…', true);
+          procesando(true);
           let r;
           try { r = await Nube.invocar('paypal-pago', { accion:'capturar', orden: datos.orderID }); }
-          catch (e) { return aviso('Se cortó la conexión al confirmar el pago. Recarga la página: si PayPal te cobró, tu membresía ya está activa.'); }
+          catch (e) { procesando(false); return aviso('Se cortó la conexión al confirmar el pago. Recarga la página: si PayPal te cobró, tu membresía ya está activa.'); }
+          procesando(false);
           // Tarjeta rechazada: PayPal deja elegir otro metodo sin empezar de cero.
           if (r && r.reintentar){ aviso(r.error); return acciones.restart(); }
           if (!r || !r.ok) return aviso((r && r.error) || 'No se pudo completar el pago.');
@@ -158,13 +184,14 @@ const PagoPayPal = (() => {
           alPagar && alPagar(r);
         },
 
-        onCancel: () => aviso('Cancelaste el pago. No se te cobró nada.'),
-        onError: e => aviso((e && e.message && !/^[A-Z_]+$/.test(e.message)) ? e.message
-                            : 'PayPal tuvo un problema. No se te cobró nada; inténtalo de nuevo.')
+        onCancel: () => { procesando(false); aviso('Cancelaste el pago. No se te cobró nada.'); },
+        onError: e => { procesando(false); aviso((e && e.message && !/^[A-Z_]+$/.test(e.message)) ? e.message
+                            : 'PayPal tuvo un problema. No se te cobró nada; inténtalo de nuevo.'); }
       });
       if (!b.isEligible()) return false;
-      actuales = b;
       await b.render(sitio);
+      const carga = sitio.querySelector('.cobro__carga');
+      if (carga) carga.remove();
       return true;
     }
 
@@ -175,7 +202,6 @@ const PagoPayPal = (() => {
       plan = btn.dataset.plan;
       aviso('');
       pintarCabeza(true);
-      montarBotones();
     };
 
     const listo = await montarBotones();
@@ -183,5 +209,5 @@ const PagoPayPal = (() => {
     return true;
   }
 
-  return { config, panel };
+  return { config, precargar, panel };
 })();
