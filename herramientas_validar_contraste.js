@@ -33,12 +33,16 @@ const P = {
   yodoLuz: 'rgba(200,135,58,.15)',
   sueroLuz: 'rgba(127,168,196,.15)',
   lilaLuz: 'rgba(142,123,176,.18)',
-  alarmaFondo: 'rgba(224,112,127,.08)'
+  alarmaFondo: 'rgba(224,112,127,.08)',
+  falloFondo: 'rgba(224,112,127,.10)',
+  tinta40Tinte: '#9C9CA3',  // --tinta-40 dentro de tintes y carbon
+  eyebrowVino: 'rgba(255,255,255,.7)',
+  secundarioVino: 'rgba(255,255,255,.78)'
 };
 
 /* ---------- los pares ---------- */
 const pares = [];
-function par(nombre, texto, fondo, sobre, grande){ pares.push({ nombre, texto, fondo, sobre, grande: !!grande }); }
+function par(nombre, texto, fondo, sobre, grande, debeFallar){ pares.push({ nombre, texto, fondo, sobre, grande: !!grande, debeFallar: !!debeFallar }); }
 
 // texto, secundario y lectura sobre tarjeta y fondo (brief)
 for (const [n, c] of [['texto', P.texto], ['secundario', P.texto2], ['lectura', P.lectura], ['tinta-40', P.texto3]]) {
@@ -72,6 +76,26 @@ for (const [n, f, t] of luces) for (const [bn, b] of [['tarjeta', P.tarjeta], ['
   par('texto de ' + n + ' / ' + bn, t, f, b);
   par('texto / ' + n + ' sobre ' + bn, P.texto, f, b);
   par('secundario / ' + n + ' sobre ' + bn, P.texto2, f, b);
+  // sobre los tintes, --tinta-40 pasa a valer --tinta-60 (oscuro.css): eyebrows y notas
+  par('tinta-40 (= secundario) / ' + n + ' sobre ' + bn, P.tinta40Tinte, f, b);
+  par('lectura / ' + n + ' sobre ' + bn, P.lectura, f, b);
+}
+// lo que sigue a mano con su tinte
+par('tinta-40 SIN ajustar / suero-luz (por eso se ajusta)', P.texto3, P.sueroLuz, P.tarjeta, false, true);
+par('lectura / fondo de alarma sobre tarjeta', P.lectura, P.alarmaFondo, P.tarjeta);
+par('lectura / fondo de alarma sobre fondo', P.lectura, P.alarmaFondo, P.fondo);
+par('rosa texto / fallo .10 (veredicto, cl-trampa) sobre tarjeta', P.rosaTxt, P.falloFondo, P.tarjeta);
+par('texto / fallo .10 sobre tarjeta', P.texto, P.falloFondo, P.tarjeta);
+par('secundario / fallo .10 sobre tarjeta', P.texto2, P.falloFondo, P.tarjeta);
+// superficies vino: --tinta-40 y --tinta-60 pasan a blanco translucido
+for (const [bn, b] of [['arriba', '#7A1426'], ['abajo', '#4A0812']]) {
+  par('eyebrow / tarjeta sangria ' + bn, P.eyebrowVino, b);
+  par('secundario / tarjeta sangria ' + bn, P.secundarioVino, b);
+}
+// superficies carbon: --tinta-40 pasa a --tinta-60
+for (const [bn, b] of [['card--carbon arriba', '#2A2A30'], ['card--carbon abajo', '#222227'], ['recordar', P.recordar]]) {
+  par('tinta-40 (= secundario) / ' + bn, P.tinta40Tinte, b);
+  par('eyebrow en linea (blanco .6) / ' + bn, 'rgba(255,255,255,.6)', b);
 }
 
 // superficies de color
@@ -118,9 +142,10 @@ let fallos = 0;
 for (const p of pares) {
   const fondo = rgba(p.fondo)[3] < 1 ? mezclar(p.fondo, p.sobre || P.tarjeta) : rgba(p.fondo);
   const texto = rgba(p.texto)[3] < 1 ? mezclar(p.texto, fondo) : rgba(p.texto);
-  const r = contraste(texto, fondo), umbral = p.grande ? 3 : 4.5, ok = r >= umbral;
+  const r = contraste(texto, fondo), umbral = p.grande ? 3 : 4.5, pasa = r >= umbral;
+  const ok = p.debeFallar ? !pasa : pasa; // los "debeFallar" documentan por que un color se ajusta
   if (!ok) fallos++;
-  console.log((ok ? 'OK    ' : 'FALLA ') + r.toFixed(2).padStart(5) + ':1  (min ' + umbral + ')  ' + p.nombre);
+  console.log((ok ? 'OK    ' : 'FALLA ') + r.toFixed(2).padStart(5) + ':1  (min ' + umbral + ')  ' + p.nombre + (p.debeFallar ? '  [no se usa: debe quedar por debajo]' : ''));
 }
 console.log('');
 if (fallos) { console.log(pares.length + ' pares, ' + fallos + ' por debajo del umbral.'); process.exit(1); }

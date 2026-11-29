@@ -230,3 +230,27 @@
 
 /* sobre las superficies vino, el boton claro es el rosa solido de la maqueta (no translucido) */
 :where(:root[data-tema="oscuro"]) :is(.card--sangria,.accion,.tarjeta__cara--dorso) .btn--claro{--btn-bg:#F3DDE0;--btn-fg:#6E0F1F;box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 6px 14px rgba(0,0,0,.45)}
+
+/* ---------- texto pequeno sobre tintes y superficies ----------
+   --tinta-40 (#8E8E96) no llega a 4,5:1 sobre los tintes -luz ni sobre carbon:
+   ahi dentro vale lo mismo que --tinta-60. Las variables se heredan, asi que
+   cubre eyebrows, notas y small de todo lo que va dentro. */
+:where(:root[data-tema="oscuro"]) :is(.card--rosa,.card--verde,.card--suero,.card--yodo,.card--lila,
+  .card--carbon,.recordar,.expediente__cabeza,.desafio-hud,
+  .bloque--clave,.bloque--porque,.bloque--trampa,.bloque--fuente,.foco,.alarma,.aviso,
+  .opcion.sel,.opcion.correcta,.opcion.incorrecta,.veredicto,.dx.acierto,.dx.fallo,.vital--alerta,
+  .dialogo--sistema,.dialogo--hallazgo,.ruta__tema--ok,.ruta__bloque--on,.bl-fila--on,.bl-paso--ok,.bl-paso--act,
+  .tubo-item.on,.tubo-op.ok,.tubo-op.mal,.cl-clave,.cl-trampa){--tinta-40:var(--tinta-60)}
+/* sobre vino, el gris no se lee: blanco translucido */
+:where(:root[data-tema="oscuro"]) :is(.card--sangria,.tarjeta__cara--dorso){--tinta-40:rgba(255,255,255,.7);--tinta-60:rgba(255,255,255,.78)}
+:where(:root[data-tema="oscuro"]) .accion .eyebrow{color:rgba(255,255,255,.7)}
+
+/* casillas marcadas: el --sangria (#6E0F1F) casi no se ve sobre la tarjeta oscura */
+:where(:root[data-tema="oscuro"]) .ruta__bloque--on .ruta__bloque__marca,
+:where(:root[data-tema="oscuro"]) .bl-fila--on .bl-marca{background:var(--sangria-vivo);border-color:var(--sangria-vivo)}
+
+/* .sin-relieve se queda plano tambien en oscuro (las reglas de arriba le devolvian sombra) */
+:where(:root[data-tema="oscuro"]) .sin-relieve{box-shadow:none}
+/* eyebrows con color en linea desde JS (paneles.js, clinica.js: blanco .45 sobre card--carbon),
+   que en oscuro queda en ~4,2:1. Hasta que la tarea 4 los pase a clase, se suben aqui. */
+:where(:root[data-tema="oscuro"]) .eyebrow[style*="rgba(255,255,255,.45)"]{color:rgba(255,255,255,.6) !important}
