@@ -1,0 +1,127 @@
+/* ============================================================
+   VALIDADOR DE CONTRASTE DEL MODO OSCURO ("carbon neutro")
+   Se ejecuta con:   node herramientas_validar_contraste.js
+   Comprueba pares (texto, fondo) con la formula de luminancia
+   relativa de WCAG 2.x. Umbral: 4,5:1 en texto normal y 3:1 en
+   texto grande o iconos (marcados con grande:true).
+   Los colores translucidos (rgba) se mezclan primero sobre el
+   fondo que tienen debajo ("sobre"), como los pinta el navegador.
+   Si cambias un color en assets/css/oscuro.css, cambialo aqui.
+   ============================================================ */
+
+/* ---------- la paleta del oscuro (copiada de oscuro.css) ---------- */
+const P = {
+  fondo: '#111113',        // fondo de la pagina (body)
+  tarjeta: '#1D1D21',      // tarjeta, arriba del degradado (y --papel)
+  tarjeta2: '#18181B',     // tarjeta, abajo del degradado
+  hueso: '#141417',        // --hueso: paneles hundidos dentro de tarjetas
+  hondo: '#26262B',        // --hueso-hondo: chips, pistas, pestanas
+  carbon: '#2A2A30',       // --carbon: tostada, cabecera, boton carbon
+  recordar: '#232328',     // caja "recordar"
+  rail: '#141416',         // menu lateral
+  texto: '#EDEDEF',        // --tinta
+  texto2: '#9C9CA3',       // --tinta-60
+  texto3: '#8E8E96',       // --tinta-40
+  lectura: '#CFCFD4',      // parrafos largos
+  alarma: '#E0707F',       // sangria para texto sobre oscuro
+  rosaTxt: '#F0A7B2',      // texto de las etiquetas sangria
+  fuerte: '#F3C9D0',       // <strong> en la lectura
+  enfasis: '#E88E9B',      // <em> en la lectura
+  verdeTxt: '#7FBFA4',     // quirofano para texto
+  sangriaLuz: 'rgba(224,112,127,.14)',
+  quirofanoLuz: 'rgba(78,140,116,.18)',
+  yodoLuz: 'rgba(200,135,58,.15)',
+  sueroLuz: 'rgba(127,168,196,.15)',
+  lilaLuz: 'rgba(142,123,176,.18)',
+  alarmaFondo: 'rgba(224,112,127,.08)'
+};
+
+/* ---------- los pares ---------- */
+const pares = [];
+function par(nombre, texto, fondo, sobre, grande){ pares.push({ nombre, texto, fondo, sobre, grande: !!grande }); }
+
+// texto, secundario y lectura sobre tarjeta y fondo (brief)
+for (const [n, c] of [['texto', P.texto], ['secundario', P.texto2], ['lectura', P.lectura], ['tinta-40', P.texto3]]) {
+  par(n + ' / tarjeta', c, P.tarjeta);
+  par(n + ' / tarjeta abajo', c, P.tarjeta2);
+  par(n + ' / fondo', c, P.fondo);
+  par(n + ' / hueso', c, P.hueso);
+  par(n + ' / hueso-hondo', c, P.hondo);
+}
+par('boton principal', '#6E0F1F', '#F3DDE0');
+par('alarma / tarjeta abajo', P.alarma, P.tarjeta2);
+par('alarma / tarjeta', P.alarma, P.tarjeta);
+par('alarma / fondo', P.alarma, P.fondo);
+par('secundario / fondo de alarma', P.texto2, P.alarmaFondo, P.tarjeta);
+par('texto / fondo de alarma', P.texto, P.alarmaFondo, P.tarjeta);
+par('titulo alarma / fondo de alarma', P.rosaTxt, P.alarmaFondo, P.tarjeta);
+par('strong de lectura / tarjeta', P.fuerte, P.tarjeta);
+par('em de lectura / tarjeta', P.enfasis, P.tarjeta);
+par('verde texto / tarjeta', P.verdeTxt, P.tarjeta);
+par('verde texto / fondo', P.verdeTxt, P.fondo);
+
+// variantes -luz: su texto y el texto normal, sobre tarjeta y sobre fondo
+const luces = [
+  ['sangria-luz', P.sangriaLuz, P.rosaTxt],
+  ['quirofano-luz', P.quirofanoLuz, '#8FCFB3'],
+  ['yodo-luz', P.yodoLuz, '#E7B57A'],
+  ['suero-luz', P.sueroLuz, '#A9CBE3'],
+  ['lila-luz', P.lilaLuz, '#C3B3E0']
+];
+for (const [n, f, t] of luces) for (const [bn, b] of [['tarjeta', P.tarjeta], ['fondo', P.fondo]]) {
+  par('texto de ' + n + ' / ' + bn, t, f, b);
+  par('texto / ' + n + ' sobre ' + bn, P.texto, f, b);
+  par('secundario / ' + n + ' sobre ' + bn, P.texto2, f, b);
+}
+
+// superficies de color
+par('blanco / tarjeta sangria arriba', '#FFFFFF', '#7A1426');
+par('blanco / tarjeta sangria abajo', '#FFFFFF', '#4A0812');
+par('subtitulo / tarjeta sangria', '#E2B4BC', '#7A1426');
+par('parrafo .accion / tarjeta sangria', 'rgba(255,255,255,.76)', '#7A1426');
+par('blanco / sangria-vivo', '#FFFFFF', '#B31331');
+par('blanco / carbon', '#FFFFFF', P.carbon);
+par('recordar texto', '#F3EAE6', P.recordar);
+par('recordar titulo (yodo)', '#C8873A', P.recordar);
+par('chip activo', '#17171A', P.texto);
+par('menu lateral, enlace', 'rgba(255,255,255,.62)', P.rail);
+par('menu lateral, pie', P.texto2, 'rgba(255,255,255,.06)', P.rail);
+par('rosa texto / tarjeta (pestana, titulo de clase)', P.rosaTxt, P.tarjeta);
+par('rosa texto / fondo (indice de lectura)', P.rosaTxt, P.fondo);
+par('texto / opcion al pasar', P.texto, '#222227');
+par('blanco / verde de tostada y boton', '#FFFFFF', '#3F7A63');
+par('placeholder / campo', P.texto3, '#141417');
+
+/* ---------- WCAG ---------- */
+function rgba(c){
+  c = c.trim();
+  let m = c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (m) {
+    let h = m[1]; if (h.length === 3) h = h.split('').map(x => x + x).join('');
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), 1];
+  }
+  m = c.match(/^rgba?\(([^)]+)\)$/i);
+  if (m) { const v = m[1].split(',').map(Number); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; }
+  throw new Error('color no reconocido: ' + c);
+}
+function mezclar(arriba, abajo){ // alfa sobre opaco
+  const a = rgba(arriba), b = typeof abajo === 'string' ? rgba(abajo) : abajo;
+  return [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+}
+function lum(c){
+  const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contraste(t, f){ const a = lum(t), b = lum(f); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }
+
+let fallos = 0;
+for (const p of pares) {
+  const fondo = rgba(p.fondo)[3] < 1 ? mezclar(p.fondo, p.sobre || P.tarjeta) : rgba(p.fondo);
+  const texto = rgba(p.texto)[3] < 1 ? mezclar(p.texto, fondo) : rgba(p.texto);
+  const r = contraste(texto, fondo), umbral = p.grande ? 3 : 4.5, ok = r >= umbral;
+  if (!ok) fallos++;
+  console.log((ok ? 'OK    ' : 'FALLA ') + r.toFixed(2).padStart(5) + ':1  (min ' + umbral + ')  ' + p.nombre);
+}
+console.log('');
+if (fallos) { console.log(pares.length + ' pares, ' + fallos + ' por debajo del umbral.'); process.exit(1); }
+console.log(pares.length + ' pares, todos ≥ umbral');

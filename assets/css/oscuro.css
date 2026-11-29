@@ -2,4 +2,231 @@
    MODO OSCURO "carbon neutro"
    Todo lo de aqui va bajo :root[data-tema="oscuro"]; el modo claro
    no depende de esta hoja. Se carga la ultima en cada pagina.
+
+   Las reglas usan :where(:root[data-tema="oscuro"]) delante: asi el
+   prefijo no suma especificidad y cada regla pesa lo mismo que la de
+   app.css que corrige (gana por ir la ultima). Un estado mas concreto
+   (.opcion.sel, .jg-... .card) sigue ganando como en claro.
+   Los contrastes se comprueban con node herramientas_validar_contraste.js
    ============================================================ */
+
+/* ---------- tokens ---------- */
+:root[data-tema="oscuro"]{
+  color-scheme:dark;
+
+  --hueso:#141417;          /* paneles hundidos dentro de las tarjetas */
+  --hueso-hondo:#26262B;    /* chips, pistas de barras, pestanas */
+  --papel:#1D1D21;          /* superficie (arriba del degradado de tarjeta) */
+  --carbon:#2A2A30;         /* tostada, cabecera del expediente, boton carbon */
+  --carbon-suave:#34343B;
+
+  /* variantes -luz: el color oscurecido y translucido; el texto encima es claro */
+  --sangria-luz:rgba(224,112,127,.14);
+  --quirofano-luz:rgba(78,140,116,.18);
+  --yodo-luz:rgba(200,135,58,.15);
+  --suero-luz:rgba(127,168,196,.15);
+  --lila-luz:rgba(142,123,176,.18);
+
+  --tinta:#EDEDEF;
+  --tinta-60:#9C9CA3;
+  --tinta-40:#8E8E96;
+  --linea:#2E2E34;
+
+  /* solo del oscuro (las usan tambien las tareas 4 y 5) */
+  --fondo-oscuro:#111113;
+  --tarjeta-oscura:linear-gradient(145deg,#1D1D21,#18181B);
+  --borde-oscuro:rgba(255,255,255,.06);
+  --acento-oscuro:linear-gradient(150deg,#7A1426,#4A0812);
+  --lectura:#CFCFD4;          /* parrafos largos: algo mas suave que el blanco */
+  --alarma:#E0707F;           /* sangria para texto e iconos sobre oscuro */
+  --alarma-fondo:rgba(224,112,127,.08);
+  --sangria-texto:#F0A7B2;    /* etiquetas y titulos sangria */
+  --sangria-fuerte:#F3C9D0;   /* <strong> de la lectura */
+  --sangria-enfasis:#E88E9B;  /* <em> de la lectura */
+  --quirofano-texto:#7FBFA4;
+  --quirofano-tinta:#8FCFB3;
+  --yodo-tinta:#E7B57A;
+  --suero-tinta:#A9CBE3;
+  --lila-tinta:#C3B3E0;
+  --activo-fondo:#EDEDEF;     /* lo seleccionado (en claro es carbon) */
+  --activo-texto:#17171A;
+
+  /* Relieve: un filo de luz interior arriba y sombras negras.
+     La luz blanca grande del claro aqui seria un halo: no se usa. */
+  --relieve-luz:inset 0 1px 0 rgba(255,255,255,.07);
+  --relieve-sombra:0 10px 24px rgba(0,0,0,.55);
+  --relieve-alto:inset 0 1px 0 rgba(255,255,255,.07), 0 10px 24px rgba(0,0,0,.55), 0 2px 4px rgba(0,0,0,.55);
+  --relieve-hundido:inset 2px 3px 8px rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.04);
+  --sombra-baja:inset 0 1px 0 rgba(255,255,255,.05), 0 3px 8px rgba(0,0,0,.45);
+  --sombra-media:inset 0 1px 0 rgba(255,255,255,.07), 0 8px 18px rgba(0,0,0,.5), 0 2px 4px rgba(0,0,0,.4);
+  --sombra-alta:inset 0 1px 0 rgba(255,255,255,.07), 0 10px 24px rgba(0,0,0,.55), 0 2px 4px rgba(0,0,0,.55);
+  --sombra-flotante:inset 0 1px 0 rgba(255,255,255,.07), 0 18px 44px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.05);
+}
+
+/* ---------- base ---------- */
+:where(:root[data-tema="oscuro"]) body{
+  background:#111113;background:radial-gradient(120% 90% at 20% 0%,#1A1A1D,#111113 70%) fixed;
+}
+:where(:root[data-tema="oscuro"]) ::-webkit-scrollbar-thumb{background:#3A3A41}
+:where(:root[data-tema="oscuro"]) ::-webkit-scrollbar-thumb:hover{background:#4A4A52}
+
+/* ---------- botones ---------- */
+:where(:root[data-tema="oscuro"]) .btn{
+  --btn-bg:#F3DDE0;--btn-fg:#6E0F1F;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 6px 14px rgba(0,0,0,.55);
+}
+:where(:root[data-tema="oscuro"]) .btn--vivo{--btn-bg:var(--sangria-vivo);--btn-fg:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 6px 14px rgba(0,0,0,.55)}
+:where(:root[data-tema="oscuro"]) .btn--carbon{--btn-bg:var(--carbon);--btn-fg:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 6px 14px rgba(0,0,0,.55)}
+:where(:root[data-tema="oscuro"]) .btn--verde{--btn-bg:#3F7A63;--btn-fg:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 6px 14px rgba(0,0,0,.55)}
+:where(:root[data-tema="oscuro"]) .btn--fantasma{--btn-bg:var(--papel);--btn-fg:var(--tinta);box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 4px 10px rgba(0,0,0,.4)}
+:where(:root[data-tema="oscuro"]) .btn--claro{--btn-bg:var(--sangria-luz);--btn-fg:var(--sangria-texto);box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 4px 10px rgba(0,0,0,.4)}
+/* (pago.css) el boton de WhatsApp conserva su verde: la regla .btn de arriba lo pisaba */
+:where(:root[data-tema="oscuro"]) .membresia__wa{--btn-bg:#25D366;--btn-fg:#0B3D22}
+
+:where(:root[data-tema="oscuro"]) .icono--activo{background:var(--activo-fondo);color:var(--activo-texto);border-color:var(--activo-fondo);box-shadow:0 2px 0 rgba(0,0,0,.5)}
+
+/* ---------- chips ---------- */
+:where(:root[data-tema="oscuro"]) .chip{box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 2px 5px rgba(0,0,0,.45)}
+:where(:root[data-tema="oscuro"]) .chip--sangria{color:var(--sangria-texto)}
+:where(:root[data-tema="oscuro"]) .chip--verde{color:var(--quirofano-tinta)}
+:where(:root[data-tema="oscuro"]) .chip--yodo{color:var(--yodo-tinta)}
+:where(:root[data-tema="oscuro"]) .chip--suero{color:var(--suero-tinta)}
+:where(:root[data-tema="oscuro"]) .chip--lila{color:var(--lila-tinta)}
+:where(:root[data-tema="oscuro"]) .chip--carbon,
+:where(:root[data-tema="oscuro"]) button.chip.on{background:var(--activo-fondo);color:var(--activo-texto);box-shadow:0 2px 6px rgba(0,0,0,.45)}
+
+/* ---------- tarjetas ---------- */
+:where(:root[data-tema="oscuro"]) .card{background:var(--tarjeta-oscura);border-color:var(--borde-oscuro)}
+:where(:root[data-tema="oscuro"]) .card--sangria{background:var(--acento-oscuro);border-color:transparent;box-shadow:var(--relieve-luz), var(--relieve-sombra)}
+:where(:root[data-tema="oscuro"]) .card--carbon{background:linear-gradient(145deg,#2A2A30,#222227);border-color:rgba(255,255,255,.08);box-shadow:var(--relieve-luz), var(--relieve-sombra)}
+/* las de color: se reconocen por su tinte, sin deslumbrar */
+:where(:root[data-tema="oscuro"]) .card--rosa{background:var(--sangria-luz);border-color:rgba(224,112,127,.2);box-shadow:var(--relieve-luz), var(--relieve-sombra)}
+:where(:root[data-tema="oscuro"]) .card--verde{background:var(--quirofano-luz);border-color:rgba(78,140,116,.24);box-shadow:var(--relieve-luz), var(--relieve-sombra)}
+:where(:root[data-tema="oscuro"]) .card--suero{background:var(--suero-luz);border-color:rgba(127,168,196,.2);box-shadow:var(--relieve-luz), var(--relieve-sombra)}
+:where(:root[data-tema="oscuro"]) .card--yodo{background:var(--yodo-luz);border-color:rgba(200,135,58,.2);box-shadow:var(--relieve-luz), var(--relieve-sombra)}
+:where(:root[data-tema="oscuro"]) .card--lila{background:var(--lila-luz);border-color:rgba(142,123,176,.24);box-shadow:var(--relieve-luz), var(--relieve-sombra)}
+
+:where(:root[data-tema="oscuro"]) .metrica{background:var(--tarjeta-oscura);border-color:var(--borde-oscuro)}
+:where(:root[data-tema="oscuro"]) .delta--sube{color:var(--quirofano-texto)}
+:where(:root[data-tema="oscuro"]) .delta--baja{color:var(--alarma)}
+
+/* ---------- entrada (app.css; lo de acceso.css va en la tarea 4) ---------- */
+:where(:root[data-tema="oscuro"]) .acceso__arte{background:var(--acento-oscuro)}
+:where(:root[data-tema="oscuro"]) .acceso__arte::after{background:radial-gradient(60% 100% at 50% 0%,rgba(255,255,255,.06),transparent 70%)}
+:where(:root[data-tema="oscuro"]) .marca__sello{background:#F3DDE0;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+:where(:root[data-tema="oscuro"]) .campo input,
+:where(:root[data-tema="oscuro"]) .campo-largo{background:#141417}
+:where(:root[data-tema="oscuro"]) .campo input:focus,
+:where(:root[data-tema="oscuro"]) .campo-largo:focus{border-color:var(--alarma);box-shadow:0 0 0 4px rgba(224,112,127,.16)}
+:where(:root[data-tema="oscuro"]) .pestanas button.on{color:var(--sangria-texto)}
+:where(:root[data-tema="oscuro"]) .aviso{color:var(--sangria-texto)}
+:where(:root[data-tema="oscuro"]) .aviso--ok{color:var(--quirofano-tinta)}
+
+/* ---------- menu lateral y barra ---------- */
+:where(:root[data-tema="oscuro"]) .rail{background:#141416;box-shadow:inset -1px 0 0 rgba(255,255,255,.06)}
+:where(:root[data-tema="oscuro"]) .rail__marca .marca__sello{background:var(--sangria-vivo);box-shadow:0 2px 0 rgba(0,0,0,.5)}
+:where(:root[data-tema="oscuro"]) .rail__link.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 3px 8px rgba(0,0,0,.5)}
+:where(:root[data-tema="oscuro"]) .rail__pie .eyebrow{color:var(--tinta-60)}
+/* la barra movil cerrada usa --carbon; abierta conserva el vino del juego */
+:where(:root[data-tema="oscuro"]) .movil:not(.movil--abierto){background:#1D1D21}
+
+/* ---------- proxima accion ---------- */
+:where(:root[data-tema="oscuro"]) .accion{background:var(--acento-oscuro)}
+:where(:root[data-tema="oscuro"]) .accion::after{background:radial-gradient(circle,rgba(255,255,255,.06),transparent 68%)}
+
+/* ---------- pregunta ---------- */
+:where(:root[data-tema="oscuro"]) .pregunta{background:var(--tarjeta-oscura);border-color:var(--borde-oscuro)}
+:where(:root[data-tema="oscuro"]) .pregunta__caso{color:var(--lectura)}
+:where(:root[data-tema="oscuro"]) .opcion{box-shadow:0 2px 0 rgba(0,0,0,.35)}
+:where(:root[data-tema="oscuro"]) .opcion:hover{border-color:#44444C;background:#222227}
+:where(:root[data-tema="oscuro"]) .opcion.sel{background:var(--sangria-luz);box-shadow:0 2px 0 rgba(224,112,127,.25)}
+:where(:root[data-tema="oscuro"]) .opcion.correcta{background:var(--quirofano-luz);box-shadow:0 2px 0 rgba(78,140,116,.3)}
+:where(:root[data-tema="oscuro"]) .opcion.incorrecta{background:rgba(224,112,127,.10);box-shadow:0 2px 0 rgba(224,112,127,.25)}
+:where(:root[data-tema="oscuro"]) .veredicto--ok{color:var(--quirofano-tinta)}
+:where(:root[data-tema="oscuro"]) .veredicto--mal{background:rgba(224,112,127,.10);color:var(--sangria-texto)}
+:where(:root[data-tema="oscuro"]) .veredicto__sello{background:rgba(255,255,255,.06)}
+:where(:root[data-tema="oscuro"]) .descarte b{color:var(--alarma)}
+:where(:root[data-tema="oscuro"]) .err-btn.on{border-color:var(--activo-fondo);background:var(--activo-fondo);color:var(--activo-texto)}
+:where(:root[data-tema="oscuro"]) .pt.now,
+:where(:root[data-tema="oscuro"]) .paso.actual i{background:var(--activo-fondo)}
+:where(:root[data-tema="oscuro"]) .reloj--urgente,
+:where(:root[data-tema="oscuro"]) .reloj--urgente .reloj__trazo{color:var(--alarma)}
+
+/* ---------- razonamiento guiado ---------- */
+:where(:root[data-tema="oscuro"]) .dx.on{border-color:var(--tinta-60)}
+:where(:root[data-tema="oscuro"]) .dx.on .dx__marca{background:var(--activo-fondo);border-color:var(--activo-fondo);color:var(--activo-texto)}
+:where(:root[data-tema="oscuro"]) .dx.fallo{background:rgba(224,112,127,.10)}
+
+/* ---------- clinica ---------- */
+:where(:root[data-tema="oscuro"]) .dialogo--sistema{color:var(--suero-tinta)}
+:where(:root[data-tema="oscuro"]) .dialogo--hallazgo{border-color:rgba(78,140,116,.3)}
+:where(:root[data-tema="oscuro"]) .vital--alerta{background:rgba(224,112,127,.10);border-color:rgba(224,112,127,.28)}
+:where(:root[data-tema="oscuro"]) .vital--alerta b{color:var(--alarma)}
+:where(:root[data-tema="oscuro"]) .accion-clinica:hover{border-color:#44444C;background:#222227}
+
+/* ---------- tostada y modal ---------- */
+/* el verde se oscurece un punto para que el blanco llegue a 4,5:1 */
+:where(:root[data-tema="oscuro"]) .tostada--ok{background:#3F7A63}
+:where(:root[data-tema="oscuro"]) .velo{background:rgba(0,0,0,.6)}
+:where(:root[data-tema="oscuro"]) .modal,
+:where(:root[data-tema="oscuro"]) .clase{background:var(--tarjeta-oscura)}
+
+/* ---------- flashcards ---------- */
+:where(:root[data-tema="oscuro"]) .tarjeta__cara--frente{background:var(--tarjeta-oscura)}
+:where(:root[data-tema="oscuro"]) .tarjeta__cara--dorso{background:var(--acento-oscuro)}
+
+/* ---------- estudiar: lectura ---------- */
+:where(:root[data-tema="oscuro"]) .apunte--leido .apunte__pie{color:var(--quirofano-texto)}
+:where(:root[data-tema="oscuro"]) .lectura__indice a:hover{color:var(--alarma)}
+:where(:root[data-tema="oscuro"]) .lectura__indice a.act{color:var(--sangria-texto)}
+:where(:root[data-tema="oscuro"]) .texto p{color:var(--lectura)}
+:where(:root[data-tema="oscuro"]) .texto p strong,
+:where(:root[data-tema="oscuro"]) .capa__caso strong{color:var(--sangria-fuerte)}
+:where(:root[data-tema="oscuro"]) .texto em{color:var(--sangria-enfasis)}
+:where(:root[data-tema="oscuro"]) .alarma{background:var(--alarma-fondo);border-left-color:var(--alarma)}
+:where(:root[data-tema="oscuro"]) .foco__t{color:var(--suero-tinta)}
+:where(:root[data-tema="oscuro"]) .alarma__t{color:var(--sangria-texto)}
+:where(:root[data-tema="oscuro"]) .foco li,
+:where(:root[data-tema="oscuro"]) .alarma li{color:var(--lectura)}
+:where(:root[data-tema="oscuro"]) .recordar{background:#232328;box-shadow:var(--relieve-luz)}
+
+/* ---------- estudiar: capas ---------- */
+:where(:root[data-tema="oscuro"]) .capas__punto::before{border-color:#4A4A52}
+:where(:root[data-tema="oscuro"]) .capas__punto.hecho::before{border-color:var(--sangria-vivo)}
+:where(:root[data-tema="oscuro"]) .capas__punto.act::before{border-color:var(--sangria-vivo);box-shadow:0 0 0 4px var(--sangria-luz),0 3px 8px rgba(0,0,0,.5)}
+:where(:root[data-tema="oscuro"]) .capas__punto:hover::before{border-color:var(--sangria-vivo)}
+:where(:root[data-tema="oscuro"]) .capas__pila::after{background:#1F1F24}
+:where(:root[data-tema="oscuro"]) .capa{background:linear-gradient(160deg,#1D1D21,#18181B);border-color:var(--borde-oscuro)}
+:where(:root[data-tema="oscuro"]) .capa__caso{color:var(--lectura)}
+
+/* ---------- Arturo, ruta y bloques: el filo sangria se ve en vivo ---------- */
+:where(:root[data-tema="oscuro"]) .arturo,
+:where(:root[data-tema="oscuro"]) .reexp-cta{border-left-color:var(--sangria-vivo)}
+:where(:root[data-tema="oscuro"]) .reexp,
+:where(:root[data-tema="oscuro"]) .cl-otro{border-left-color:var(--sangria-vivo)}
+:where(:root[data-tema="oscuro"]) .reexp--vacio{border-left-color:var(--linea)}
+:where(:root[data-tema="oscuro"]) .arturo__insignia{box-shadow:0 2px 6px rgba(0,0,0,.45)}
+:where(:root[data-tema="oscuro"]) .ruta__paso:hover,
+:where(:root[data-tema="oscuro"]) .ruta__bloque:hover,
+:where(:root[data-tema="oscuro"]) .bl-mover:hover:not(:disabled),
+:where(:root[data-tema="oscuro"]) .tubo-op:hover:not(:disabled){border-color:var(--sangria-vivo)}
+:where(:root[data-tema="oscuro"]) .ruta__bloque--on,
+:where(:root[data-tema="oscuro"]) .bl-fila--on,
+:where(:root[data-tema="oscuro"]) .bl-paso--act,
+:where(:root[data-tema="oscuro"]) .tubo-item.on{border-color:var(--sangria-vivo)}
+:where(:root[data-tema="oscuro"]) .ruta__paso--ok,
+:where(:root[data-tema="oscuro"]) .ruta__paso--ok small{color:var(--quirofano-texto)}
+:where(:root[data-tema="oscuro"]) .tubo-chip{border-color:rgba(255,255,255,.22)}
+
+/* ---------- clase de Arturo ---------- */
+:where(:root[data-tema="oscuro"]) .clase__titulo{color:var(--sangria-texto)}
+:where(:root[data-tema="oscuro"]) .clase__prog i{background:var(--sangria-vivo)}
+:where(:root[data-tema="oscuro"]) .cl-op--luce{animation:aparece .4s ease both, cl-luce-oscuro 1.6s ease-out .5s 2;animation-delay:var(--d,0s), .5s}
+@keyframes cl-luce-oscuro{ 0%,100%{ box-shadow:0 2px 0 rgba(78,140,116,.3), 0 0 0 0 rgba(78,140,116,.45) } 50%{ box-shadow:0 2px 0 rgba(78,140,116,.3), 0 0 0 7px rgba(78,140,116,0) } }
+:where(:root[data-tema="oscuro"]) .cl-clave{border-color:rgba(200,135,58,.3)}
+:where(:root[data-tema="oscuro"]) .cl-descarte p b{color:var(--alarma)}
+:where(:root[data-tema="oscuro"]) .cl-trampa{background:rgba(224,112,127,.10);border-color:rgba(224,112,127,.3)}
+:where(:root[data-tema="oscuro"]) .cl-pensando i{background:var(--alarma)}
+
+/* sobre las superficies vino, el boton claro es el rosa solido de la maqueta (no translucido) */
+:where(:root[data-tema="oscuro"]) :is(.card--sangria,.accion,.tarjeta__cara--dorso) .btn--claro{--btn-bg:#F3DDE0;--btn-fg:#6E0F1F;box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 6px 14px rgba(0,0,0,.45)}
