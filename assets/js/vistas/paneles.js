@@ -1143,88 +1143,188 @@ window.Vistas = (function () {
   }
 
   /* ============================================================
-     TU MEMBRESÍA (en Ajustes)
-     Plan, estado y cuántos días quedan. Cualquiera puede renovar antes de
-     que venza (también con prueba o cortesía): los meses nuevos se suman
-     al final, asi que no pierde dias. ENURMIA renueva con PayPal aqui
-     mismo; UNIRMIA, por WhatsApp.
+     MEMBRESÍA
+     Pantalla propia (menu de abajo, debajo de "Te escuchamos"): el plan,
+     cuanto queda, el ticket de PayPal ya abierto (solo ENURMIA), otras
+     formas de pagar y el historial de pagos. Cualquiera puede renovar
+     antes de que venza (tambien con prueba o cortesia): los meses nuevos
+     se suman al final, asi que no pierde dias.
+     En Ajustes queda solo un resumen con un enlace a esta pantalla.
      ============================================================ */
   const NOMBRE_PLAN = { prueba:'Prueba gratis', cortesia:'Cortesía', mensual:'1 mes',
                         trimestral:'3 meses', semestral:'6 meses', anual:'12 meses' };
+  const fechaLarga = f => f.toLocaleDateString('es-DO', { day:'numeric', month:'long', year:'numeric' });
 
+  function sesionNube(){
+    const ses = Almacen.sesion();
+    return !!(ses && ses.nube && window.Nube && Nube.disponible());
+  }
+
+  /* Lo que se ensena del plan, sacado de la fila de suscripciones. */
+  function leerPlan(sus){
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    const vence = sus && sus.vence ? new Date(String(sus.vence).slice(0, 10) + 'T00:00:00') : null;
+    const dias = vence ? Math.round((vence - hoy) / 86400000) : null;
+    const activa = !!(sus && sus.estado === 'activa' && dias !== null && dias >= 0);
+    const total = sus && sus.inicia && vence
+      ? Math.max(1, Math.round((vence - new Date(String(sus.inicia).slice(0, 10) + 'T00:00:00')) / 86400000)) : 30;
+    return {
+      activa, dias,
+      nombre: sus ? (NOMBRE_PLAN[sus.plan] || sus.plan) : 'Sin membresía',
+      estado: !sus ? '' : activa
+        ? '<span class="miplan__estado miplan__estado--ok">Activa</span>'
+        : '<span class="miplan__estado miplan__estado--no">Vencida</span>',
+      detalle: !sus
+        ? 'Todavía no tienes un plan. Elige uno para practicar sin límites.'
+        : activa
+          ? 'Vence el ' + fechaLarga(vence) + '. ' + (dias === 0 ? 'Hoy es el último día.' : 'Te queda' + (dias === 1 ? ' 1 día.' : 'n ' + dias + ' días.'))
+          : 'Venció el ' + fechaLarga(vence) + '. Renueva para volver a la práctica.',
+      pct: activa ? Math.max(3, Math.min(100, Math.round(dias / total * 100))) : 0,
+      barra: !!sus
+    };
+  }
+
+  function bloquePlan(d){
+    return '<b class="miplan__nombre">' + esc(d.nombre) + '</b>' + d.estado +
+      '<p class="muted miplan__detalle">' + esc(d.detalle) + '</p>' +
+      (d.barra ? '<div class="miplan__barra" aria-hidden="true"><i style="width:' + d.pct + '%"></i></div>' : '');
+  }
+
+  function textoWhatsAppRenovar(){
+    return encodeURIComponent('Hola, quiero renovar mi membresía de ' +
+      (Almacen.programa() === 'unirm' ? 'UNIRMIA' : 'ENURMIA') + '.' + '\n' + '\n' +
+      'Mi correo de la cuenta: ' + ((Almacen.sesion() || {}).correo || '') + '\n' + '\n' +
+      '¿Me pasas el número de cuenta para hacer el pago?');
+  }
+
+  /* Resumen en Ajustes. */
   async function miPlan(){
     const caja = document.getElementById('miPlanInfo');
     if (!caja) return;
-    const ses = Almacen.sesion();
-    if (!ses || !ses.nube || !window.Nube || !Nube.disponible()){
+    if (!sesionNube()){
       caja.innerHTML = '<p class="muted" style="margin-top:10px;font-size:13.5px">Esta es una sesión local, sin cuenta en la nube. Entra con tu cuenta para ver y renovar tu plan.</p>';
       return;
     }
     let sus = null;
     try { sus = await Nube.miSuscripcion(); } catch (e) {}
     if (!document.getElementById('miPlanInfo')) return;   // cambio de pantalla mientras cargaba
-
-    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-    const vence = sus && sus.vence ? new Date(String(sus.vence).slice(0, 10) + 'T00:00:00') : null;
-    const dias = vence ? Math.round((vence - hoy) / 86400000) : null;
-    const activa = !!(sus && sus.estado === 'activa' && dias !== null && dias >= 0);
-    const enurm = Almacen.programa() !== 'unirm';
-    const fechaLarga = f => f.toLocaleDateString('es-DO', { day:'numeric', month:'long', year:'numeric' });
-
-    const nombre = sus ? (NOMBRE_PLAN[sus.plan] || sus.plan) : 'Sin membresía';
-    const estado = !sus ? '' : activa
-      ? '<span class="miplan__estado miplan__estado--ok">Activa</span>'
-      : '<span class="miplan__estado miplan__estado--no">Vencida</span>';
-    const detalle = !sus
-      ? 'Todavía no tienes un plan. Elige uno para practicar sin límites.'
-      : activa
-        ? 'Vence el ' + fechaLarga(vence) + '. ' + (dias === 0 ? 'Hoy es el último día.' : 'Te queda' + (dias === 1 ? ' 1 día.' : 'n ' + dias + ' días.'))
-        : 'Venció el ' + fechaLarga(vence) + '. Renueva para volver a la práctica.';
-    // Barra: cuanto queda del periodo (sobre 30 dias si es corto, o sobre el plan).
-    const total = sus && sus.inicia && vence ? Math.max(1, Math.round((vence - new Date(String(sus.inicia).slice(0,10) + 'T00:00:00')) / 86400000)) : 30;
-    const pct = activa ? Math.max(3, Math.min(100, Math.round(dias / total * 100))) : 0;
-
-    const texto = encodeURIComponent('Hola, quiero renovar mi membresía de ' + (enurm ? 'ENURMIA' : 'UNIRMIA') + '.\n\n' +
-      'Mi correo de la cuenta: ' + ((Almacen.sesion() || {}).correo || '') + '\n\n¿Me pasas el número de cuenta para hacer el pago?');
-
+    const d = leerPlan(sus);
     caja.innerHTML =
       '<div class="miplan__fila">' +
-        '<div class="grow"><b class="miplan__nombre">' + esc(nombre) + '</b>' + estado +
-          '<p class="muted miplan__detalle">' + esc(detalle) + '</p>' +
-          (sus ? '<div class="miplan__barra" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' : '') +
-        '</div>' +
-        '<div class="miplan__acciones">' +
-          (enurm ? '<button class="btn btn--sm" id="btnRenovarPP">' + (activa ? 'Renovar o extender' : 'Renovar ahora') + '</button>' : '') +
-          '<a class="btn btn--sm btn--fantasma" href="https://wa.me/' + WHATSAPP + '?text=' + texto + '" target="_blank" rel="noopener">Por WhatsApp</a>' +
-        '</div>' +
-      '</div>' +
-      (activa && enurm ? '<p class="muted miplan__nota">Si renuevas antes de que venza, los meses nuevos se suman al final de tu plan actual.</p>' : '') +
-      '<div id="miPlanPago" class="miplan__pago hidden"></div>';
+        '<div class="grow">' + bloquePlan(d) + '</div>' +
+        '<div class="miplan__acciones"><button class="btn btn--sm" id="irMembresia">Ver mi membresía</button></div>' +
+      '</div>';
+    document.getElementById('irMembresia').onclick = () => App.ir('membresia');
+  }
 
-    const btn = document.getElementById('btnRenovarPP');
-    if (!btn) return;
-    // Que el ticket salga al instante al pulsar Renovar.
-    if (typeof PagoPayPal !== 'undefined') PagoPayPal.precargar();
-    btn.onclick = async () => {
-      const sitio = document.getElementById('miPlanPago');
-      if (!sitio.classList.contains('hidden')){ sitio.classList.add('hidden'); sitio.innerHTML = ''; return; }
-      sitio.classList.remove('hidden');
-      btn.disabled = true;
-      const listo = typeof PagoPayPal !== 'undefined' && await PagoPayPal.panel(sitio, {
+  /* Pantalla completa. */
+  function membresia(){
+    const enurm = Almacen.programa() !== 'unirm';
+    if (enurm && typeof PagoPayPal !== 'undefined') PagoPayPal.precargar();
+
+    V().innerHTML =
+    '<div class="escalona">' +
+      '<div class="encabezado"><p class="eyebrow">Membresía</p><h1>Tu plan y tus pagos</h1>' +
+        '<p>Mira cuánto te queda y renueva cuando quieras. Si renuevas antes de que venza, ' +
+        'los meses nuevos se suman al final de tu plan actual: no pierdes ningún día.</p></div>' +
+
+      '<div class="membresia' + (enurm ? '' : ' membresia--sin-pp') + '">' +
+        '<div class="membresia__col">' +
+          '<div class="card miplan membresia__plan" id="membresiaPlan">' +
+            '<span class="eyebrow">Tu plan</span>' +
+            '<div class="miplan__cuerpo"><p class="muted" style="margin-top:10px;font-size:13.5px">Consultando tu plan…</p></div>' +
+          '</div>' +
+
+          '<div class="card membresia__otras">' +
+            '<span class="eyebrow">' + (enurm ? 'Otras formas de pagar' : 'Cómo renovar') + '</span>' +
+            '<p class="muted" style="font-size:13.5px;margin:8px 0 14px">Escríbenos por WhatsApp, te pasamos el número de cuenta y al confirmar ' +
+              'la transferencia recibes un código. Lo activas aquí abajo.</p>' +
+            '<a class="btn btn--sm membresia__wa" href="https://wa.me/' + WHATSAPP + '?text=' + textoWhatsAppRenovar() + '" target="_blank" rel="noopener">Abrir WhatsApp</a>' +
+            '<label for="codigoMembresia" class="membresia__etiqueta">Ya tengo mi código</label>' +
+            '<div class="row" style="gap:9px">' +
+              '<input id="codigoMembresia" class="grow membresia__input" type="text" placeholder="ENUR-XXXXXXXX" autocomplete="off" spellcheck="false" maxlength="20">' +
+              '<button class="btn" id="btnCodigoMembresia">Activar</button>' +
+            '</div>' +
+            '<div id="avisoCodigoMembresia"></div>' +
+          '</div>' +
+
+          '<div class="card membresia__historial" id="membresiaPagos">' +
+            '<span class="eyebrow">Tus pagos</span>' +
+            '<p class="muted" style="margin-top:10px;font-size:13.5px">Cargando…</p>' +
+          '</div>' +
+        '</div>' +
+
+        (enurm ? '<div class="membresia__cobro" id="membresiaCobro"></div>' : '') +
+      '</div>' +
+    '</div>';
+
+    // Codigo de WhatsApp
+    const bc = document.getElementById('btnCodigoMembresia');
+    bc.onclick = async () => {
+      const cod = document.getElementById('codigoMembresia').value.trim();
+      const av = document.getElementById('avisoCodigoMembresia');
+      if (cod.length < 6){ av.innerHTML = '<div class="aviso">Escribe el código completo.</div>'; return; }
+      bc.disabled = true; bc.textContent = 'Comprobando…';
+      let r = { ok:false, error:'No se pudo conectar.' };
+      try { r = await Nube.canjearCodigo(cod); } catch (e) {}
+      bc.disabled = false; bc.textContent = 'Activar';
+      if (!r.ok){ av.innerHTML = '<div class="aviso">' + esc(r.error) + '</div>'; return; }
+      av.innerHTML = '<div class="aviso aviso--ok">Membresía activa. Actualizando…</div>';
+      setTimeout(() => location.reload(), 900);
+    };
+
+    pintarMembresia();
+  }
+
+  async function pintarMembresia(){
+    const plan = document.querySelector('#membresiaPlan .miplan__cuerpo');
+    const pagos = document.getElementById('membresiaPagos');
+    const cobro = document.getElementById('membresiaCobro');
+
+    if (!sesionNube()){
+      plan.innerHTML = '<p class="muted" style="margin-top:10px;font-size:13.5px">Esta es una sesión local, sin cuenta en la nube. Entra con tu cuenta para ver y renovar tu plan.</p>';
+      pagos.classList.add('hidden');
+      if (cobro) cobro.classList.add('hidden');
+      return;
+    }
+
+    // El ticket no espera a la consulta del plan: sale en paralelo.
+    if (cobro && typeof PagoPayPal !== 'undefined'){
+      PagoPayPal.panel(cobro, {
         inicial: 'anual',
         alPagar: r => {
           const nota = document.createElement('div');
           nota.className = 'aviso aviso--ok'; nota.style.marginTop = '12px';
           nota.textContent = 'Membresía activa hasta el ' + UI.fecha(new Date(r.vence + 'T00:00:00').getTime()) + '. Actualizando…';
-          sitio.appendChild(nota);
+          cobro.appendChild(nota);
           setTimeout(() => location.reload(), 1400);
         }
+      }).then(listo => {
+        if (!listo && document.getElementById('membresiaCobro') === cobro){
+          cobro.classList.add('hidden');
+          cobro.parentNode.classList.add('membresia--sin-pp');
+        }
       });
-      btn.disabled = false;
-      if (!listo){
-        sitio.innerHTML = '<div class="aviso">El pago con PayPal no está disponible ahora mismo. Puedes renovar por WhatsApp.</div>';
-      }
-    };
+    }
+
+    const [sus, lista] = await Promise.all([
+      Nube.miSuscripcion().catch(() => null),
+      Nube.misPagos().catch(() => [])
+    ]);
+    if (!document.getElementById('membresiaPlan')) return;
+
+    const d = leerPlan(sus);
+    plan.innerHTML = '<div style="margin-top:12px">' + bloquePlan(d) + '</div>' +
+      (sus && sus.plan === 'cortesia' && d.activa ? '<p class="muted miplan__nota">Tu acceso de cortesía es un regalo. Si pagas un plan ahora, se suma al final de la cortesía.</p>' : '');
+
+    pagos.innerHTML = '<span class="eyebrow">Tus pagos</span>' + (lista.length
+      ? '<ul class="pagos">' + lista.map(x =>
+          '<li><div class="grow"><b>' + esc(NOMBRE_PLAN[x.plan] || x.plan) + '</b>' +
+            (x.modo === 'sandbox' ? ' <span class="pagos__prueba">prueba</span>' : '') +
+            '<small>' + esc(x.pagado_en ? fechaLarga(new Date(x.pagado_en)) : '') + ' con PayPal</small></div>' +
+            '<span class="pagos__monto">' + esc((x.moneda === 'USD' ? 'US$' : '') + Number(x.monto).toFixed(2)) + '</span></li>').join('') +
+        '</ul>'
+      : '<p class="muted" style="margin-top:10px;font-size:13.5px">Todavía no hay pagos con PayPal en esta cuenta. Los pagos por transferencia se activan con código y no aparecen aquí.</p>');
   }
 
   /* Ticket de PayPal en la pantalla de renovar (solo ENURMIA). Si PayPal
@@ -1254,5 +1354,5 @@ window.Vistas = (function () {
   }
 
   return { inicio, entrenar, simulacro, desafio, razonar, biblioteca, progreso,
-           preparacion, ajustes, lanzarEntrenamiento, membresiaVencida };
+           preparacion, ajustes, lanzarEntrenamiento, membresiaVencida, membresia };
 })();

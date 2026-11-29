@@ -175,6 +175,18 @@ window.Nube = (function () {
     return data || null;
   }
 
+  /* Pagos con PayPal del propio estudiante (RLS: solo ve los suyos).
+     Solo los cobrados; las ordenes abandonadas no interesan. */
+  async function misPagos(){
+    if (!iniciar()) return [];
+    const u = await usuario(); if (!u) return [];
+    const { data } = await cliente.from('pagos_paypal')
+      .select('orden_id, plan, monto, moneda, modo, vence, pagado_en')
+      .eq('user_id', u.id).eq('estado', 'pagada')
+      .order('pagado_en', { ascending:false }).limit(24);
+    return data || [];
+  }
+
   /* ---------- membresia ----------
      Las dos entran por funciones del servidor (SECURITY DEFINER), no por
      un update normal. La tabla de codigos no deja leerse desde el cliente:
@@ -476,7 +488,7 @@ window.Nube = (function () {
   }
 
   return { disponible, registrar, entrar, entrarConGoogle, fijarProgramaInicial, salir, usuario, recuperar, nuevaClave, bajar, subir,
-           perfil, miSuscripcion, abrirPrueba, canjearCodigo, generarCodigos, invocar,
+           perfil, miSuscripcion, misPagos, abrirPrueba, canjearCodigo, generarCodigos, invocar,
            registrarDesafio, configurarRanking, miRanking, clasificacion, mesActual,
            listarUsuarios, listarProgramas, listarConsentimientos, guardarSuscripcion, cambiarRol, progresoDe,
            misExamenes, guardarIntentoExamen, borrarExamen, canal,

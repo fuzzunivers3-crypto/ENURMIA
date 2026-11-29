@@ -40,6 +40,7 @@ window.App = (function () {
     preparacion: { em:'🎓', nombre:'¿Estoy listo?',  ver: p => Vistas.preparacion(p) },
     ajustes:     { em:'⚙️', nombre:'Ajustes',        ver: p => Vistas.ajustes(p) },
     soporte:     { em:'💬', nombre:'Te escuchamos',  ver: () => Soporte.menu() },
+    membresia:   { em:'💳', nombre:'Membresía',      ver: () => Vistas.membresia() },
     admin:       { em:'🛡️', nombre:'Administración', ver: () => Admin.menu() }
   };
 
@@ -51,12 +52,12 @@ window.App = (function () {
   const MENUS = {
     enurm: {
       arriba: ['inicio','ruta','simulacro','estudiar','temario','entrenar','clinica','medpractica','flashcards','desafio','ranking','biblioteca'],
-      abajo:  ['progreso','preparacion','ajustes','soporte'],
+      abajo:  ['progreso','preparacion','ajustes','soporte','membresia'],
       movil:  ['inicio','ruta','estudiar','flashcards','progreso']
     },
     unirm: {
       arriba: ['inicio','ruta','simulacro','temario','entrenar','biblioteca','casos','desafio','examinar','indice','proximos'],
-      abajo:  ['progreso','ajustes','soporte'],
+      abajo:  ['progreso','ajustes','soporte','membresia'],
       movil:  ['inicio','ruta','entrenar','examinar','progreso']
     }
   };
