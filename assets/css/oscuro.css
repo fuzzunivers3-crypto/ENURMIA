@@ -288,7 +288,7 @@
 /* grafico de progreso y anillo: el vivo #B31331 no llega a 3:1 sobre la tarjeta */
 :where(:root[data-tema="oscuro"]) .grafico .linea,
 :where(:root[data-tema="oscuro"]) .grafico .punto{stroke:var(--alarma)}
-:where(:root[data-tema="oscuro"]) .grafico stop{stop-color:var(--alarma)}
+:where(:root[data-tema="oscuro"]) #degradadoSangria stop{stop-color:var(--alarma)}
 :where(:root[data-tema="oscuro"]) .anillo .valor{stroke:var(--alarma)}
 
 /* ---------- juego.css ----------
@@ -302,7 +302,7 @@
 :where(:root[data-tema="oscuro"]) .jg-sello.izq{color:#9FB0C0;border-color:#9FB0C0}
 :where(:root[data-tema="oscuro"]) .jg-sello.der{color:var(--jg-rosa);border-color:var(--jg-rosa)}
 :where(:root[data-tema="oscuro"]) .jg-tema{background:var(--papel);box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 8px 18px rgba(0,0,0,.4)}
-:where(:root[data-tema="oscuro"]) .jg-tema.hecho{background:#3A1F28}
+:where(:root[data-tema="oscuro"]) .jg-tema.hecho{background:#46222E;box-shadow:inset 3px 0 0 var(--sangria-vivo), inset 0 1px 0 rgba(255,255,255,.06), 0 8px 18px rgba(0,0,0,.4)}
 :where(:root[data-tema="oscuro"]) .jg-tema__em{background:rgba(249,111,137,.14)}
 :where(:root[data-tema="oscuro"]) .jg-tema.hecho .jg-tema__em{background:rgba(255,255,255,.08)}
 :where(:root[data-tema="oscuro"]) .jg-tema__txt small{color:var(--sangria-texto)}
@@ -334,6 +334,8 @@
 /* sin el :not() este hover pisaria a la elegida, que en claro gana por ir despues */
 :where(:root[data-tema="oscuro"]) .cobro__planes button:hover:not([aria-pressed="true"]){
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 -2px 0 rgba(0,0,0,.25), 0 5px 0 rgba(0,0,0,.45), 0 14px 22px -12px rgba(0,0,0,.75)}
+:where(:root[data-tema="oscuro"]) .cobro__planes button:active:not([aria-pressed="true"]){
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 1px 0 rgba(0,0,0,.45), 0 4px 10px -8px rgba(0,0,0,.6)}
 :where(:root[data-tema="oscuro"]) .cobro__espera{background:rgba(20,20,23,.85);color:var(--sangria-texto)}
 :where(:root[data-tema="oscuro"]) .cobro__espera span{border-color:rgba(255,255,255,.18);border-top-color:var(--alarma)}
 :where(:root[data-tema="oscuro"]) .cobro__carga{background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.07),rgba(255,255,255,.03));background-size:200% 100%}
@@ -373,3 +375,32 @@
 /* ---------- privacidad.html ----------
    Sus colores van en su propio <style>, con :root[data-tema="oscuro"]
    (antes seguia solo al sistema y con "claro" elegido salia oscura). */
+
+/* ---------- auditoria (tarea 5) ---------- */
+/* Portada de Medicina practica: los bloques llevan su degradado en linea
+   (--c1/--c2) y el rosa claro de "Enfermedades cronicas" no sostiene texto
+   blanco. En oscuro se les pone una capa negra encima (mismo tono, mas hondo). */
+:where(:root[data-tema="oscuro"]) .mp-bloque{background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.42)),linear-gradient(155deg,var(--c1),var(--c2))}
+/* nota pequena de los botones de flashcards (opacity .7 en claro) */
+:where(:root[data-tema="oscuro"]) .calificar__b small{opacity:.95}
+/* la cabecera del expediente: el chip lleva su fondo translucido en linea,
+   asi que el texto no puede ser el oscuro de .chip--carbon */
+:where(:root[data-tema="oscuro"]) .expediente__cabeza .chip--carbon{color:var(--tinta)}
+/* pastillas de estado del panel de admin: usan var(--ok, ...) y var(--tinta-3, ...)
+   que no existen en claro (queda el valor de siempre); aqui se definen mas hondos */
+:root[data-tema="oscuro"]{--ok:#1B7A44;--tinta-3:#6B6B73}
+/* "IA" de la marca de la entrada: opacity .55 en linea; solo !important la gana */
+:where(:root[data-tema="oscuro"]) .acceso__arte .marca > span:last-child{opacity:.75!important}
+/* Bloques y tubos bloqueados: en claro van a .62 y .4 de opacidad; en oscuro
+   eso deja el texto en ~3:1. Siguen reconociendose por el gris, el candado
+   y el texto "se abre al completar...". */
+:where(:root[data-tema="oscuro"]) .jg-bloq{opacity:.88}
+:where(:root[data-tema="oscuro"]) .tubo-item.jg-tubo-cerrado{opacity:.88}
+/* el brillo rosa de las zonas de juego, del encabezado de Medicina practica y del
+   menu movil abierto: en el rincon, mas suave, para que el rosa claro de las
+   etiquetas se lea (en claro se queda como esta) */
+:where(:root[data-tema="oscuro"]) .jg-zona{background:radial-gradient(110% 80% at 100% 0%,rgba(249,111,137,.2),transparent 55%),linear-gradient(150deg,var(--jg-vino-600),var(--jg-vino) 60%,var(--jg-vino-800))}
+:where(:root[data-tema="oscuro"]) .mp-hero{background:radial-gradient(120% 90% at 85% -10%,rgba(249,111,137,.2),transparent 55%),linear-gradient(150deg,var(--jg-vino-600),var(--jg-vino) 55%,var(--jg-vino-900))}
+@media(max-width:900px){
+  :where(:root[data-tema="oscuro"]) .movil--abierto{background:radial-gradient(120% 60% at 90% 0%,rgba(249,111,137,.2),transparent 55%),linear-gradient(170deg,var(--jg-vino-600,#63102C),var(--jg-vino,#47061C) 55%,var(--jg-vino-900,#14040C))}
+}

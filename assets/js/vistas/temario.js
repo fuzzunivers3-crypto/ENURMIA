@@ -142,7 +142,7 @@ window.Temario = (function () {
       abierto = (abierto === bi) ? null : bi;
       menu();
     });
-    UI.$$('[data-tema]').forEach(el => el.onclick = e => {
+    UI.$$('.hoja[data-tema]').forEach(el => el.onclick = e => {
       e.stopPropagation();
       const [bi, ti] = el.dataset.tema.split('-').map(Number);
       abrirTema(bloques()[bi].temas[ti], bloques()[bi].bloque);
