@@ -1,18 +1,15 @@
-/* Relieve: inclina en 3D la tarjeta que esta bajo el puntero.
-   - Maximo 7 grados; solo UNA tarjeta inclinada a la vez. En tarjetas grandes
-     el angulo baja para que el borde no se mueva mas de ~40 px (si no, una
-     tarjeta de 2400 px tapaba la barra lateral y parpadeaba).
-   - Histeresis: mientras el puntero siga dentro del rectangulo SIN girar de la
-     tarjeta, se queda esa tarjeta aunque la forma girada deje de estar debajo.
-   - Raton: sigue al puntero. Tactil/lapiz: solo al pulsar (4 grados, hundida)
-     y se suelta al levantar, cancelar o si la pagina se desplaza.
+/* Relieve: inclina en 3D la tarjeta que se pulsa con el dedo o el lapiz.
+   - Con el raton ya NO se inclina nada (shael lo pidio el 29/11/2026): las
+     tarjetas se quedan quietas al pasar el puntero.
+   - Tactil/lapiz: solo al pulsar (4 grados, hundida), una tarjeta a la vez,
+     y se suelta al levantar, cancelar o si la pagina se desplaza. En tarjetas
+     grandes el angulo baja para que el borde no se mueva mas de ~40 px.
    - El texto (.texto), los campos, .sin-relieve, la vista de sesion y las
      capas apiladas (.capas__pila > .capa) nunca se inclinan.
    - prefers-reduced-motion: reduce -> no se registra nada. */
 (function (global) {
   'use strict';
 
-  var MAX = 7;          // grados maximos con raton
   var MAX_TOQUE = 4;    // grados al pulsar con el dedo
   var RETRASO_TOQUE = 70; // ms: si en ese tiempo hay scroll, no se llega a inclinar
   var BORDE = 40;       // px: lo maximo que puede desplazarse un borde al girar
@@ -47,24 +44,16 @@
 
   var actual = null;     // tarjeta inclinada ahora mismo
   var caja = null;       // su rectangulo SIN girar (medido antes de inclinar)
-  var ultimo = null;     // ultimo evento de puntero pendiente
-  var cuadro = 0;        // id de requestAnimationFrame
   var temporizador = 0;  // retraso del toque
 
   function soltar() {
     if (temporizador) { clearTimeout(temporizador); temporizador = 0; }
-    ultimo = null;
     if (!actual) return;
     actual.classList.remove('inclina', 'inclina--toque');
     actual.style.removeProperty('--rx');
     actual.style.removeProperty('--ry');
     actual = null;
     caja = null;
-  }
-
-  function dentroDe(r, ev) {
-    return !!r && ev.clientX >= r.left && ev.clientX <= r.right &&
-      ev.clientY >= r.top && ev.clientY <= r.bottom;
   }
 
   function inclinar(carta, ev, max, toque) {
@@ -88,33 +77,6 @@
     carta.style.setProperty('--rx', (-y * 2 * max).toFixed(2) + 'deg');
   }
 
-  function alCuadro() {
-    cuadro = 0;
-    var ev = ultimo;
-    if (!ev) return;
-    procesar(ev);
-  }
-
-  // Decide que tarjeta se inclina para un movimiento de raton.
-  function procesar(ev) {
-    var dentro = dentroDe(caja, ev);
-    var carta = objetivo(ev.target);
-    // Histeresis: el puntero sigue en la caja sin girar pero, por el giro, el
-    // elemento de debajo ya no es la tarjeta (es el fondo, la barra...): se queda.
-    if (actual && dentro && !(ev.target && actual.contains(ev.target))) carta = actual;
-    // Fuera de su caja sin girar la tarjeta actual se suelta, aunque su forma
-    // girada aun quede debajo del puntero.
-    if (carta && carta === actual && !dentro) carta = null;
-    if (!carta) { soltar(); return; }
-    inclinar(carta, ev, MAX, false);
-  }
-
-  function alMoverRaton(ev) {
-    if (ev.pointerType !== 'mouse') return;
-    ultimo = { target: ev.target, clientX: ev.clientX, clientY: ev.clientY };
-    if (!cuadro) cuadro = requestAnimationFrame(alCuadro);
-  }
-
   function alPulsar(ev) {
     if (ev.pointerType !== 'touch' && ev.pointerType !== 'pen') return;
     var copia = { target: ev.target, clientX: ev.clientX, clientY: ev.clientY };
@@ -133,22 +95,15 @@
     soltar();
   }
 
-  function alSalir(ev) {
-    // El raton salio de la ventana.
-    if (!ev.relatedTarget) soltar();
-  }
-
   var iniciado = false;
   function iniciar() {
     if (iniciado) return;
     if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     iniciado = true;
     var pasivo = { passive: true };
-    document.addEventListener('pointermove', alMoverRaton, pasivo);
     document.addEventListener('pointerdown', alPulsar, pasivo);
     document.addEventListener('pointerup', alSoltarPuntero, pasivo);
     document.addEventListener('pointercancel', alSoltarPuntero, pasivo);
-    document.addEventListener('mouseout', alSalir, pasivo);
     // Cualquier desplazamiento (en captura, tambien el de contenedores) suelta la tarjeta.
     document.addEventListener('scroll', function () { soltar(); }, { passive: true, capture: true });
     document.addEventListener('touchmove', function () { soltar(); }, pasivo);
