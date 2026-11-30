@@ -115,7 +115,7 @@ window.Emergencias = (function () {
     const cont = document.getElementById('emDrill'); if (!cont) return;
     const fin = drill.hechos.length === e.pasos.length;
     cont.innerHTML =
-      '<ol style="margin:0 0 10px;padding-left:20px;line-height:1.7">' + drill.hechos.map(i => '<li style="color:var(--quirofano)">' + esc(e.pasos[i]) + '</li>').join('') + '</ol>' +
+      '<ol style="margin:0 0 10px;padding-left:20px;line-height:1.7">' + drill.hechos.map(i => '<li style="color:var(--tx-verde, var(--quirofano))">' + esc(e.pasos[i]) + '</li>').join('') + '</ol>' +
       (fin
         ? '<div class="card ' + (drill.errores ? 'card--yodo' : 'card--verde') + '" style="margin:0 0 10px"><b>' + (drill.errores ? '¡Orden completo! Con ' + drill.errores + (drill.errores === 1 ? ' error.' : ' errores.') : '¡Orden perfecto, sin errores!') + '</b></div>' +
           '<button class="btn" id="emOtra">Repetir</button>'

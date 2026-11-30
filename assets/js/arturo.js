@@ -211,7 +211,7 @@ window.Arturo = (function () {
       '<rect x="35" y="49" width="10" height="11" rx="3" fill="#D9A582"/>' +
       '<g class="av__cabeza">' +
         '<ellipse cx="40" cy="37" rx="17" ry="19" fill="#E8B896"/>' +
-        '<path d="M22.5 35 Q21 13 40 13.5 Q59 13 57.5 35 Q54 24.5 40 24 Q26 24.5 22.5 35 Z" fill="#2A1F1D"/>' +
+        '<path class="av__pelo" d="M22.5 35 Q21 13 40 13.5 Q59 13 57.5 35 Q54 24.5 40 24 Q26 24.5 22.5 35 Z" fill="#2A1F1D"/>' +
         '<circle cx="32.5" cy="38" r="6" fill="#fff" fill-opacity=".55" stroke="#2A1F1D" stroke-width="1.6"/>' +
         '<circle cx="47.5" cy="38" r="6" fill="#fff" fill-opacity=".55" stroke="#2A1F1D" stroke-width="1.6"/>' +
         '<path d="M38.5 38 H41.5" stroke="#2A1F1D" stroke-width="1.6"/>' +

@@ -78,6 +78,11 @@ a{color:inherit;text-decoration:none}
 /* ---------- utilidades ---------- */
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--tinta-40);font-weight:500}
+/* eyebrows en blanco translucido sobre carbon y vino (antes con color en linea desde JS);
+   oscuro.css los sube donde no llegan a 4,5:1 */
+.eyebrow.eyebrow--b45{color:rgba(255,255,255,.45)}
+.eyebrow.eyebrow--b50{color:rgba(255,255,255,.5)}
+.eyebrow.eyebrow--b55{color:rgba(255,255,255,.55)}
 .muted{color:var(--tinta-60)}
 .center{display:grid;place-items:center}
 .row{display:flex;align-items:center;gap:12px}

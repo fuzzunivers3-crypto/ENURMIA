@@ -41,7 +41,7 @@ window.Clinica = (function () {
       '<p>Dos formatos: casos donde cada decisión cambia la historia, y pacientes virtuales a los que tienes que interrogar y examinar tú mismo.</p></div>' +
 
       '<div class="card card--carbon" style="margin-bottom:20px">' +
-        '<div class="row-b"><div><span class="eyebrow" style="color:rgba(255,255,255,.45)">Cómo funciona</span>' +
+        '<div class="row-b"><div><span class="eyebrow eyebrow--b45">Cómo funciona</span>' +
         '<h3 style="font-size:21px;margin-top:6px">La historia continúa según lo que hagas</h3>' +
         '<p style="color:rgba(255,255,255,.7);font-size:14px;max-width:560px;margin-top:8px">No hay una respuesta correcta que marcar: hay decisiones que abren caminos. Al final recibes el análisis de tu razonamiento, no solo un puntaje.</p></div>' +
         '<span style="font-size:38px">🩺</span></div>' +

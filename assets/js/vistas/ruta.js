@@ -122,7 +122,7 @@ window.VistaRuta = (function () {
       '<p>' + esc(p.frase) + '</p></div>' +
 
       '<div class="card card--sangria" style="margin-bottom:18px">' +
-        '<span class="eyebrow" style="color:rgba(255,255,255,.5)">Cómo funciona</span>' +
+        '<span class="eyebrow eyebrow--b50">Cómo funciona</span>' +
         '<h3 style="font-size:23px;margin:8px 0 12px">Estudiar, medirse, avanzar</h3>' +
         '<p style="color:rgba(255,255,255,.78);font-size:14.5px">De cada tema se leen sus apuntes, se hacen sus preguntas y se pasan sus tarjetas. Cuando la tanda entera está hecha, entra un examen de esos mismos temas con algo de lo anterior mezclado. Lo que salga flojo vuelve solo en los exámenes siguientes. Y así hasta agotar los ' + total + ' temas del programa.</p>' +
       '</div>' +
@@ -261,7 +261,7 @@ window.VistaRuta = (function () {
 
     const bloqueExamenBloque = tocaExamenBloque
       ? '<div class="card card--sangria" style="margin-bottom:18px">' +
-        '<span class="eyebrow" style="color:rgba(255,255,255,.5)">Examen del bloque</span>' +
+        '<span class="eyebrow eyebrow--b50">Examen del bloque</span>' +
         '<h3 style="font-size:23px;margin:8px 0 10px">' + esc(bAct) + '</h3>' +
         '<p style="color:rgba(255,255,255,.78);font-size:14.5px">Tienes los ' + eAct.total +
         ' temas hechos. Este examen sale de todo el bloque, no solo de la última tanda, y hace falta un 60% para abrir el siguiente. Si no llega, puedes repetirlo.</p>' +
@@ -325,7 +325,7 @@ window.VistaRuta = (function () {
 
       (tocaExamenBloque ? '' :
       '<div class="card' + (ta.completa ? ' card--sangria' : '') + '" style="margin-bottom:18px">' +
-        '<span class="eyebrow"' + (ta.completa ? ' style="color:rgba(255,255,255,.5)"' : '') + '>Examen de la tanda</span>' +
+        '<span class="eyebrow' + (ta.completa ? ' eyebrow--b50' : '') + '">Examen de la tanda</span>' +
         '<h3 style="font-size:22px;margin:8px 0 10px">' + Ruta.tamanoSimulacro() + ' preguntas · ' +
           Ruta.minutosDeTanda() + ' minutos</h3>' +
         '<p style="font-size:14px' + (ta.completa ? ';color:rgba(255,255,255,.75)' : '') + '">Siete de cada diez preguntas salen de los temas de esta tanda; el resto, de lo que ya cerraste. Con reloj y sin explicación hasta el final.</p>' +

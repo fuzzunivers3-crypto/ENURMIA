@@ -167,17 +167,17 @@ window.Examinar = (function () {
       try {
         const texto = await extraerArchivo(archivo);
         if (texto.length < MIN_TEXTO){
-          estado.innerHTML = '<span style="color:var(--sangria-vivo)">Se extrajeron muy pocos caracteres (' +
+          estado.innerHTML = '<span style="color:var(--tx-vivo, var(--sangria-vivo))">Se extrajeron muy pocos caracteres (' +
             texto.length + '). Puede ser un PDF escaneado como imagen, que no trae texto seleccionable.</span>';
           return;
         }
         form.texto = texto;
         const recortado = texto.length > TOPE_TEXTO;
-        estado.innerHTML = '<span style="color:var(--quirofano)">Listo: ' + texto.length.toLocaleString('es') +
+        estado.innerHTML = '<span style="color:var(--tx-verde, var(--quirofano))">Listo: ' + texto.length.toLocaleString('es') +
           ' caracteres' + (recortado ? ' (se usarán los primeros ' + TOPE_TEXTO.toLocaleString('es') + ')' : '') + '.</span>';
         btnGenerar.disabled = false;
       } catch (e) {
-        estado.innerHTML = '<span style="color:var(--sangria-vivo)">No se pudo leer ese archivo' +
+        estado.innerHTML = '<span style="color:var(--tx-vivo, var(--sangria-vivo))">No se pudo leer ese archivo' +
           (e && e.message === 'formato' ? ': solo se aceptan .pdf y .docx.' : '. Prueba con otro archivo.') + '</span>';
       }
     };

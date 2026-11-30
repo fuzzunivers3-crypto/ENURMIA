@@ -71,7 +71,7 @@ window.Duelo = (function () {
         '<div class="campo" style="margin:12px 0">' +
           '<input id="dlCodigo" maxlength="5" style="text-transform:uppercase;letter-spacing:2px;font-family:var(--mono)" placeholder="Ej: 7K2PQ">' +
         '</div>' +
-        '<label class="row" style="gap:8px;align-items:center;font-size:13.5px;color:var(--tinta-3,#666);margin-bottom:12px;cursor:pointer">' +
+        '<label class="row" style="gap:8px;align-items:center;font-size:13.5px;color:var(--tx-tenue, var(--tinta-3,#666));margin-bottom:12px;cursor:pointer">' +
           '<input type="checkbox" id="dlEspectador"> Solo quiero mirar (espectador, no respondo preguntas)' +
         '</label>' +
         '<button class="btn btn--lg btn--ancho btn--fantasma" id="dlUnirse">Unirme al duelo</button>' +

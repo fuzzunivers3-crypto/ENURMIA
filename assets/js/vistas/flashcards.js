@@ -21,7 +21,7 @@ window.Flashcards = (function () {
 
     const chipsEsp = areas.map(a =>
       '<button class="chip' + (filtro.esp === a.nombre ? ' on' : '') + '" data-t-esp="' + esc(a.nombre) + '">' +
-      esc(a.nombre) + ' · ' + a.total + (a.vencidas ? ' <b style="color:var(--sangria-vivo)">·' + a.vencidas + '</b>' : '') +
+      esc(a.nombre) + ' · ' + a.total + (a.vencidas ? ' <b style="color:var(--tx-vivo, var(--sangria-vivo))">·' + a.vencidas + '</b>' : '') +
       '</button>').join('');
 
     V().innerHTML =
@@ -125,7 +125,7 @@ window.Flashcards = (function () {
     '<div class="sesion__barra">' +
       '<button class="icono" id="btnSalirT">✕</button>' +
       '<span class="mono nowrap" style="font-size:12.5px;font-weight:600">' + (S.i + 1) + ' / ' + S.cartas.length + '</span>' +
-      '<span class="progreso-pts"><i class="pt" style="flex:' + Math.max(pct,1) + ';background:var(--carbon)"></i>' +
+      '<span class="progreso-pts"><i class="pt" style="flex:' + Math.max(pct,1) + ';background:var(--pt-lleno, var(--carbon))"></i>' +
       '<i class="pt" style="flex:' + Math.max(100-pct,1) + '"></i></span>' +
       '<span class="chip">' + esc(t.esp) + '</span>' +
       (s ? '<span class="chip chip--suero">visto ' + s.vistas + '×</span>'
@@ -140,7 +140,7 @@ window.Flashcards = (function () {
           '<span class="tarjeta__pista">toca para ver la respuesta</span>' +
         '</div>' +
         '<div class="tarjeta__cara tarjeta__cara--dorso">' +
-          '<span class="eyebrow" style="color:rgba(255,255,255,.5)">Respuesta</span>' +
+          '<span class="eyebrow eyebrow--b50">Respuesta</span>' +
           '<p class="tarjeta__texto">' + esc(t.b) + '</p>' +
           (t.mas ? '<p class="tarjeta__mas">' + esc(t.mas) + '</p>' : '') +
         '</div>' +

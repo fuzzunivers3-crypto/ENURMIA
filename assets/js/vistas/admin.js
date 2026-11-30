@@ -456,7 +456,7 @@ window.Admin = (function () {
       return '<button type="button" data-seccion="' + id + '" class="card' + (on ? ' card--sangria' : '') + '" ' +
         'style="flex:1;min-width:220px;text-align:left;cursor:pointer;font:inherit;' +
         (on ? '' : 'border:1.5px solid var(--linea);') + '">' +
-        '<span class="eyebrow"' + (on ? ' style="color:rgba(255,255,255,.55)"' : '') + '>' + esc(sub) + '</span>' +
+        '<span class="eyebrow' + (on ? ' eyebrow--b55' : '') + '">' + esc(sub) + '</span>' +
         '<b style="display:block;font-family:var(--display);font-size:24px;margin-top:6px">' + esc(nombre) + '</b>' +
         '<small' + (on ? ' style="color:rgba(255,255,255,.75)"' : ' class="muted"') + '>' +
           (programasListos ? n + (n === 1 ? ' estudiante' : ' estudiantes') : 'contando…') + '</small>' +

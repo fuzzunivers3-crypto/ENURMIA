@@ -101,7 +101,7 @@ window.Vistas = (function () {
 
         '<div style="display:flex;flex-direction:column;gap:16px">' +
           '<div class="card card--carbon">' +
-            '<div class="row-b"><span class="eyebrow" style="color:rgba(255,255,255,.45)">Nivel actual</span>' +
+            '<div class="row-b"><span class="eyebrow eyebrow--b45">Nivel actual</span>' +
             '<span style="font-size:22px">' + niv.actual.em + '</span></div>' +
             '<h3 style="font-size:22px;margin:6px 0 12px">' + esc(niv.actual.nombre) + '</h3>' +
             '<div class="barra" style="background:rgba(255,255,255,.14)"><i style="width:' + niv.pct + '%;background:#B31331"></i></div>' +
@@ -134,7 +134,7 @@ window.Vistas = (function () {
             '<div class="row" style="margin-top:8px;gap:10px;align-items:baseline">' +
               '<b style="font-family:var(--display);font-size:38px;line-height:1">' + r.racha + '</b>' +
               '<span class="muted">' + (r.racha === 1 ? 'día seguido' : 'días seguidos') + '</span></div>' +
-            '<div style="height:30px;color:var(--sangria-vivo);margin-top:8px">' + UI.ecg(220, 30) + '</div>' +
+            '<div style="height:30px;color:var(--tx-vivo, var(--sangria-vivo));margin-top:8px">' + UI.ecg(220, 30) + '</div>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -245,7 +245,7 @@ window.Vistas = (function () {
     const activas = Almacen.materiasUnirm();
     if (!activas.length){
       return '<div class="card card--carbon" style="margin-bottom:18px">' +
-        '<span class="eyebrow" style="color:rgba(255,255,255,.45)">Antes de empezar</span>' +
+        '<span class="eyebrow eyebrow--b45">Antes de empezar</span>' +
         '<h3 style="font-size:22px;margin-top:6px">¿Qué materias vas a estudiar?</h3>' +
         '<p style="color:rgba(255,255,255,.72);font-size:14px;margin-top:6px">' +
         'Puedes marcar un bloque completo o combinar materias sueltas. Lo puedes cambiar cuando quieras.</p>' +
@@ -519,7 +519,7 @@ window.Vistas = (function () {
 
       '<div class="rejilla rejilla--2" style="margin-bottom:18px">' +
         '<div class="card card--sangria">' +
-          '<span class="eyebrow" style="color:rgba(255,255,255,.5)">Simulacro adaptativo</span>' +
+          '<span class="eyebrow eyebrow--b50">Simulacro adaptativo</span>' +
           '<h3 style="font-size:24px;margin:8px 0 10px">Ajustado a tu nivel</h3>' +
           '<p style="color:rgba(255,255,255,.75);font-size:14px">La selección pondera tus errores recientes, tus áreas débiles y las preguntas que hace tiempo no ves. Distribución de referencia:</p>' +
           '<div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.18);padding-top:10px">' + dist + '</div>' +
@@ -621,7 +621,7 @@ window.Vistas = (function () {
       'opciones aparecen al final, cuando ya decidiste. Es la parte que convierte lo memorizado en criterio.</p></div>' +
 
       '<div class="card card--carbon" style="margin-bottom:18px">' +
-        '<span class="eyebrow" style="color:rgba(255,255,255,.45)">Cómo funciona</span>' +
+        '<span class="eyebrow eyebrow--b45">Cómo funciona</span>' +
         '<ul style="margin:12px 0 0;padding-left:18px;color:rgba(255,255,255,.72);font-size:14px;line-height:1.9">' +
           '<li>Se te presenta el escenario sin opciones a la vista.</li>' +
           '<li>Dices qué te llama la atención y qué mecanismo lo explica.</li>' +
@@ -661,7 +661,7 @@ window.Vistas = (function () {
 
       '<div class="card card--carbon" style="margin-bottom:18px">' +
         '<div class="row-b"><div>' +
-          '<span class="eyebrow" style="color:rgba(255,255,255,.45)">Reglas</span>' +
+          '<span class="eyebrow eyebrow--b45">Reglas</span>' +
           '<h3 style="font-size:22px;margin-top:6px">3 vidas · 60 segundos · sin ayudas</h3>' +
         '</div><span style="font-size:34px">⚔️</span></div>' +
         '<ul style="margin:14px 0 0;padding-left:18px;color:rgba(255,255,255,.72);font-size:14px;line-height:1.9">' +

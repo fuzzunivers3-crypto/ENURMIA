@@ -116,6 +116,47 @@ par('texto / opcion al pasar', P.texto, '#222227');
 par('blanco / verde de tostada y boton', '#FFFFFF', '#3F7A63');
 par('placeholder / campo', P.texto3, '#141417');
 
+// ---------- tarea 4: otras hojas, colores desde JS y dibujos ----------
+// eyebrows blancos (clases eyebrow--b45/b50/b55): sobre la pantalla de entrada (vino propio)
+for (const [bn, b] of [['arriba', '#7A1426'], ['medio', '#5A0C1A'], ['abajo', '#3A0610']]) par('eyebrow .7 / acceso__arte ' + bn, P.eyebrowVino, b);
+// juego: cartas y temas grafito dentro de la zona vino
+par('juego: subtitulo de carta / tarjeta', P.rosaTxt, P.tarjeta);
+par('juego: subtitulo de carta / tarjeta abajo', P.rosaTxt, P.tarjeta2);
+par('juego: sello izquierdo / tarjeta', '#9FB0C0', P.tarjeta);
+par('juego: sello derecho (jg-rosa) / tarjeta', '#F96F89', P.tarjeta);
+par('juego: tema hecho, texto', P.texto, '#3A1F28');
+par('juego: tema hecho, small (jg-rosa-300)', '#FFB3C1', '#3A1F28');
+par('juego: tema, small (rosa texto) / papel', P.rosaTxt, P.tarjeta);
+par('leccion: paso (cl-orden li)', P.texto, '#222227');
+par('leccion: paso en curso', P.texto, 'rgba(249,111,137,.16)', P.tarjeta);
+par('leccion: resultado grande (cl-res b)', '#FFB3C1', 'rgba(249,111,137,.14)', P.tarjeta, true);
+par('leccion: resultado, texto', P.texto, 'rgba(249,111,137,.14)', P.tarjeta);
+par('leccion: tu respuesta (jg-rosa)', '#F96F89', 'rgba(249,111,137,.14)', P.tarjeta);
+par('leccion: marca de mal (jg-rosa)', '#F96F89', P.tarjeta, null, true);
+// pago: fichas de plan, espera, garantias
+par('cobro: plan, nombre / ficha arriba', P.texto, '#26262B');
+par('cobro: plan, precio / ficha abajo', P.texto2, '#1F1F24');
+par('cobro: icono de garantia / hueso', P.alarma, P.hueso, null, true);
+par('cobro: aviso de espera', P.rosaTxt, 'rgba(20,20,23,.85)', P.hueso);
+// entrada (index.html)
+par('planes: "mejor precio" / caja', '#8FCFB3', P.tarjeta);
+par('selector de programa elegido / panel', P.texto, 'rgba(224,112,127,.08)', P.hueso);
+par('volver y enlace de privacidad / caja', P.alarma, P.tarjeta);
+// colores en linea del JS (--tx-*)
+par('indice alto (--tx-verde) / carbon', P.verdeTxt, P.carbon, null, true);
+par('indice bajo (--tx-vivo) / carbon', P.alarma, P.carbon);
+par('texto vivo en linea (--tx-vivo) / tarjeta', P.alarma, P.tarjeta);
+par('texto tenue en linea (--tx-tenue) / tarjeta', P.texto2, P.tarjeta);
+par('barra llena de flashcards / pista', P.texto, P.hondo, null, true);
+// dibujos: trazos de grafico y anillo, antena de R2D2
+par('grafico y anillo (alarma) / tarjeta', P.alarma, P.tarjeta, null, true);
+par('antena de R2D2 / tarjeta', '#9C918C', P.tarjeta, null, true);
+// privacidad.html (su propio <style>, el fondo lo pone oscuro.css)
+par('privacidad: texto', '#ECECEE', P.fondo);
+par('privacidad: fecha (--suave)', '#A9A9B2', P.fondo);
+par('privacidad: enlace (--sangria)', '#E2788A', P.fondo);
+par('privacidad: fecha / degradado de arriba', '#A9A9B2', '#1A1A1D');
+
 /* ---------- WCAG ---------- */
 function rgba(c){
   c = c.trim();

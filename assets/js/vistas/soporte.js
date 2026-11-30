@@ -179,7 +179,7 @@ window.Soporte = (function () {
       '<div id="rdLista" style="max-height:320px;overflow:auto;border:1px solid var(--linea);border-radius:12px">' + filasAlumnos() + '</div>' +
 
       '<p style="margin:12px 0 0;font-size:14px"><b>' + n + '</b> seleccionado' + (n === 1 ? '' : 's') +
-        (sinPromo ? ' · <span style="color:var(--sangria)">' + sinPromo + ' no aceptaron promociones y se saltarán</span>' : '') + '</p>' +
+        (sinPromo ? ' · <span style="color:var(--tx-sangria, var(--sangria))">' + sinPromo + ' no aceptaron promociones y se saltarán</span>' : '') + '</p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">' +
         '<button class="btn btn--fantasma" id="rdVista"' + (n ? '' : ' disabled') + '>Vista previa</button>' +
         '<button class="btn" id="rdEnviar"' + (n ? '' : ' disabled') + '>' +

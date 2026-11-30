@@ -40,9 +40,9 @@ window.Indice = (function () {
 
   function colorIndice(v){
     if (v === null) return '';
-    if (v >= 3.5) return 'color:var(--quirofano, #1f8a4c)';
+    if (v >= 3.5) return 'color:var(--tx-verde, var(--quirofano, #1f8a4c))';
     if (v >= 2.5) return '';
-    return 'color:var(--sangria-vivo, #b3261e)';
+    return 'color:var(--tx-vivo, var(--sangria-vivo, #b3261e))';
   }
 
   function filaHtml(f, i){
@@ -74,7 +74,7 @@ window.Indice = (function () {
       '<b>A</b> = 4, <b>B</b> = 3, <b>C</b> = 2, <b>D</b> = 1, <b>F</b> = 0.</p></div>' +
 
       '<div class="card card--carbon" style="margin-bottom:18px;text-align:center;padding:28px">' +
-        '<span class="eyebrow" style="color:rgba(255,255,255,.5)">Tu índice</span>' +
+        '<span class="eyebrow eyebrow--b50">Tu índice</span>' +
         '<div class="mono" style="font-size:48px;font-weight:800;margin-top:6px;' +
           (r.indice !== null ? colorIndice(r.indice).replace('color:', 'color:') : '') + '">' +
           (r.indice === null ? '—' : r.indice.toFixed(2)) + '</div>' +

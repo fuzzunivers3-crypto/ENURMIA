@@ -51,6 +51,14 @@
   --activo-fondo:#EDEDEF;     /* lo seleccionado (en claro es carbon) */
   --activo-texto:#17171A;
 
+  /* colores que el JS escribe en linea como var(--tx-..., <valor del claro>):
+     en claro no existen y queda el valor de siempre */
+  --tx-vivo:var(--alarma);          /* en vez de --sangria-vivo como texto o trazo */
+  --tx-sangria:var(--sangria-texto);/* en vez de --sangria como texto */
+  --tx-verde:var(--quirofano-texto);/* en vez de --quirofano como texto */
+  --tx-tenue:var(--tinta-60);       /* en vez de --tinta-3 (#666), que no existe */
+  --pt-lleno:var(--activo-fondo);   /* barra de progreso de flashcards (carbon en claro) */
+
   /* Relieve: un filo de luz interior arriba y sombras negras.
      La luz blanca grande del claro aqui seria un halo: no se usa. */
   --relieve-luz:inset 0 1px 0 rgba(255,255,255,.07);
@@ -251,6 +259,117 @@
 
 /* .sin-relieve se queda plano tambien en oscuro (las reglas de arriba le devolvian sombra) */
 :where(:root[data-tema="oscuro"]) .sin-relieve{box-shadow:none}
-/* eyebrows con color en linea desde JS (paneles.js, clinica.js: blanco .45 sobre card--carbon),
-   que en oscuro queda en ~4,2:1. Hasta que la tarea 4 los pase a clase, se suben aqui. */
-:where(:root[data-tema="oscuro"]) .eyebrow[style*="rgba(255,255,255,.45)"]{color:rgba(255,255,255,.6) !important}
+
+/* ============================================================
+   TAREA 4: el resto de hojas, los colores que pone el JS y los dibujos
+   ============================================================ */
+
+/* ---------- campos sin clase propia ----------
+   Muchos input/select del JS solo llevan estilo en linea sin fondo: el
+   navegador les pondria su gris de modo oscuro. Con :where() no pesa nada
+   y cualquier regla con clase (.campo input, .membresia__input...) manda. */
+:where(:root[data-tema="oscuro"]) :where(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"]),select,textarea){
+  background-color:#141417;color:var(--tinta);border-color:var(--linea)}
+:where(:root[data-tema="oscuro"]) :where(input,textarea)::placeholder{color:var(--tinta-40)}
+
+/* ---------- eyebrows blancos sobre carbon y vino (clases de app.css) ---------- */
+/* sobre carbon el .45/.5 queda en ~4,2:1: blanco .6 */
+:where(:root[data-tema="oscuro"]) .card--carbon .eyebrow:is(.eyebrow--b45,.eyebrow--b50,.eyebrow--b55){color:rgba(255,255,255,.6)}
+/* sobre vino, el mismo blanco .7 que el resto de eyebrows de esas tarjetas */
+:where(:root[data-tema="oscuro"]) :is(.card--sangria,.tarjeta__cara--dorso,.acceso__arte) .eyebrow:is(.eyebrow--b45,.eyebrow--b50,.eyebrow--b55){color:rgba(255,255,255,.7)}
+
+/* ---------- dibujos ---------- */
+/* Arturo: el pelo (#2A1F1D) se perdia contra el fondo; castano algo mas claro.
+   El contorno .av__trazo va sobre la bata y la cara, que son claras: se queda. */
+:where(:root[data-tema="oscuro"]) .av__pelo{fill:#6F5045}
+:where(:root[data-tema="oscuro"]) .av{filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+/* R2D2 (UNIRMIA): la antena #6B5F5A no se veia */
+:where(:root[data-tema="oscuro"]) path.av__antena{stroke:#9C918C}
+/* grafico de progreso y anillo: el vivo #B31331 no llega a 3:1 sobre la tarjeta */
+:where(:root[data-tema="oscuro"]) .grafico .linea,
+:where(:root[data-tema="oscuro"]) .grafico .punto{stroke:var(--alarma)}
+:where(:root[data-tema="oscuro"]) .grafico stop{stop-color:var(--alarma)}
+:where(:root[data-tema="oscuro"]) .anillo .valor{stroke:var(--alarma)}
+
+/* ---------- juego.css ----------
+   La zona de juego, la partida y las portadas son vino en los dos temas.
+   Lo que cambia es lo blanco de dentro (cartas, temas de la ruta, bocadillo
+   de Arturo): en claro lleva texto --tinta oscuro, que en oscuro se vuelve
+   claro y desaparecia. Pasan a la tarjeta grafito. */
+:where(:root[data-tema="oscuro"]) .jg-carta,
+:where(:root[data-tema="oscuro"]) .jg-tarjeta{background:var(--tarjeta-oscura);box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 14px 30px rgba(0,0,0,.5)}
+:where(:root[data-tema="oscuro"]) .jg-carta__sub{color:var(--sangria-texto)}
+:where(:root[data-tema="oscuro"]) .jg-sello.izq{color:#9FB0C0;border-color:#9FB0C0}
+:where(:root[data-tema="oscuro"]) .jg-sello.der{color:var(--jg-rosa);border-color:var(--jg-rosa)}
+:where(:root[data-tema="oscuro"]) .jg-tema{background:var(--papel);box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 8px 18px rgba(0,0,0,.4)}
+:where(:root[data-tema="oscuro"]) .jg-tema.hecho{background:#3A1F28}
+:where(:root[data-tema="oscuro"]) .jg-tema__em{background:rgba(249,111,137,.14)}
+:where(:root[data-tema="oscuro"]) .jg-tema.hecho .jg-tema__em{background:rgba(255,255,255,.08)}
+:where(:root[data-tema="oscuro"]) .jg-tema__txt small{color:var(--sangria-texto)}
+:where(:root[data-tema="oscuro"]) .jg-tema.hecho .jg-tema__txt small{color:var(--jg-rosa-300)}
+:where(:root[data-tema="oscuro"]) .jg-guia p{background:var(--papel);color:var(--tinta);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+:where(:root[data-tema="oscuro"]) .jg-guia p::before{border-right-color:var(--papel)}
+:where(:root[data-tema="oscuro"]) .jg-bloq__ic{background:rgba(249,111,137,.18)}
+/* lecciones de Arturo en los bloques (van dentro de la clase, ya grafito) */
+:where(:root[data-tema="oscuro"]) .cl-lista--bien li::marker{color:var(--quirofano-texto)}
+:where(:root[data-tema="oscuro"]) .cl-lista--mal li::marker{color:var(--jg-rosa)}
+:where(:root[data-tema="oscuro"]) .cl-orden li{background:#222227}
+:where(:root[data-tema="oscuro"]) .cl-orden li.on{background:rgba(249,111,137,.16);box-shadow:0 6px 16px rgba(0,0,0,.4)}
+:where(:root[data-tema="oscuro"]) .cl-orden li.on span{background:var(--sangria-vivo)}
+:where(:root[data-tema="oscuro"]) .cl-datos .chip b,
+:where(:root[data-tema="oscuro"]) .cl-metas b{color:var(--sangria-texto)}
+:where(:root[data-tema="oscuro"]) .cl-res{background:rgba(249,111,137,.14)}
+:where(:root[data-tema="oscuro"]) .cl-res b{color:var(--jg-rosa-300)}
+:where(:root[data-tema="oscuro"]) .cl-res__tuya{color:var(--jg-rosa)}
+:where(:root[data-tema="oscuro"]) .cl-comprueba__msg.ok{background:rgba(249,111,137,.14)}
+
+/* ---------- pago.css ---------- */
+:where(:root[data-tema="oscuro"]) .cobro{box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 18px 40px -18px rgba(0,0,0,.75)}
+:where(:root[data-tema="oscuro"]) .cobro__troquel{border-top-color:rgba(255,255,255,.12)}
+/* las fichas de plan: cara grafito con su filo arriba y canto negro (en claro, blancas) */
+:where(:root[data-tema="oscuro"]) .cobro__planes button{
+  border-color:rgba(255,255,255,.07);
+  background:linear-gradient(180deg,#26262B 0%,#1F1F24 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 -2px 0 rgba(0,0,0,.25), 0 3px 0 rgba(0,0,0,.45), 0 8px 16px -10px rgba(0,0,0,.7)}
+/* sin el :not() este hover pisaria a la elegida, que en claro gana por ir despues */
+:where(:root[data-tema="oscuro"]) .cobro__planes button:hover:not([aria-pressed="true"]){
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 -2px 0 rgba(0,0,0,.25), 0 5px 0 rgba(0,0,0,.45), 0 14px 22px -12px rgba(0,0,0,.75)}
+:where(:root[data-tema="oscuro"]) .cobro__espera{background:rgba(20,20,23,.85);color:var(--sangria-texto)}
+:where(:root[data-tema="oscuro"]) .cobro__espera span{border-color:rgba(255,255,255,.18);border-top-color:var(--alarma)}
+:where(:root[data-tema="oscuro"]) .cobro__carga{background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.07),rgba(255,255,255,.03));background-size:200% 100%}
+:where(:root[data-tema="oscuro"]) .cobro__garantias svg{color:var(--alarma)}
+:where(:root[data-tema="oscuro"]) .miplan__estado--ok{color:var(--quirofano-tinta)}
+:where(:root[data-tema="oscuro"]) .miplan__estado--no{color:var(--sangria-texto)}
+:where(:root[data-tema="oscuro"]) .pagos__prueba{color:var(--yodo-tinta)}
+
+/* ---------- acceso.css (index.html) ---------- */
+/* La regla .acceso__arte de arriba (app.css) pisaba las capas de luz de
+   acceso.css por ir despues con el mismo peso. Vuelven, un punto mas hondas. */
+:where(:root[data-tema="oscuro"]) .acceso__arte{background:
+  radial-gradient(62% 52% at 88% 6%, rgba(249,111,137,.26), transparent 62%),
+  radial-gradient(48% 40% at 6% 34%, rgba(179,19,49,.38), transparent 70%),
+  radial-gradient(80% 60% at 30% 108%, rgba(20,2,6,.8), transparent 70%),
+  linear-gradient(158deg, #7A1426 0%, #5A0C1A 42%, #3A0610 100%)}
+:where(:root[data-tema="oscuro"]) .acceso__panel::before{background:linear-gradient(90deg, rgba(0,0,0,.3), transparent)}
+/* en claro el campo lleva una luz blanca arriba: aqui seria un filo brillante */
+:where(:root[data-tema="oscuro"]) .acceso .campo input{box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+:where(:root[data-tema="oscuro"]) .acceso .campo input:focus{box-shadow:0 0 0 4px rgba(224,112,127,.16), 0 6px 18px -8px rgba(0,0,0,.6)}
+/* el <style> propio de index.html: selector de programa, planes y pasarela */
+:where(:root[data-tema="oscuro"]) .selector-programa button.on{border-color:var(--alarma);background:rgba(224,112,127,.08)}
+:where(:root[data-tema="oscuro"]) .plan__nom b{color:var(--quirofano-tinta)}
+:where(:root[data-tema="oscuro"]) .membresia-velo{background:rgba(0,0,0,.6)}
+:where(:root[data-tema="oscuro"]) .membresia-velo__caja{box-shadow:var(--sombra-flotante)}
+:where(:root[data-tema="oscuro"]) .membresia-velo__volver,
+:where(:root[data-tema="oscuro"]) .acerca__pie a{color:var(--alarma)}
+/* .btn-google se queda blanco (es el aspecto que pide Google) y el QR
+   tambien (si no, el telefono no lo lee) */
+
+/* ---------- recorrido.css ---------- */
+:where(:root[data-tema="oscuro"]) .rec__quien,
+:where(:root[data-tema="oscuro"]) .icono--guia{color:var(--alarma)}
+:where(:root[data-tema="oscuro"]) .rec__foco{box-shadow:0 0 0 9999px rgba(0,0,0,.66),0 0 0 3px var(--sangria-vivo),0 0 26px 6px rgba(179,19,49,.35)}
+:where(:root[data-tema="oscuro"]) .rec__foco--nada{box-shadow:0 0 0 9999px rgba(0,0,0,.66)}
+
+/* ---------- privacidad.html ----------
+   Sus colores van en su propio <style>, con :root[data-tema="oscuro"]
+   (antes seguia solo al sistema y con "claro" elegido salia oscura). */

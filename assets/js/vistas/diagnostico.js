@@ -76,7 +76,7 @@ window.Diagnostico = (function () {
     V().innerHTML =
     '<div class="escalona" style="max-width:920px">' +
       '<button class="btn btn--sm btn--fantasma" id="dxLista" style="margin-bottom:12px">← Todos los casos</button>' +
-      '<div class="card card--carbon" style="margin-bottom:14px"><span class="eyebrow" style="color:rgba(255,255,255,.5)">Caso · ' + esc(c.titulo) + '</span>' +
+      '<div class="card card--carbon" style="margin-bottom:14px"><span class="eyebrow eyebrow--b50">Caso · ' + esc(c.titulo) + '</span>' +
         '<p style="margin:8px 0;line-height:1.6;font-size:16px">' + esc(c.esc) + '</p>' +
         '<p class="mono" style="margin:0;font-size:13px;color:rgba(255,255,255,.75)">' + esc(c.vitales) + '</p></div>' +
 

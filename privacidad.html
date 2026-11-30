@@ -13,7 +13,8 @@
 <script>/* tema antes de pintar (si falla, se queda en claro) */(function(){try{var p=localStorage.getItem('enurmia-tema'),o=p==='oscuro'||(p!=='claro'&&matchMedia('(prefers-color-scheme: dark)').matches),h=document.head;document.documentElement.setAttribute('data-tema',o?'oscuro':'claro');h.querySelector('meta[name="theme-color"]').content=o?'#111113':'#FAF6F2';h.querySelector('meta[name="color-scheme"]').content=o?'dark':'light'}catch(e){}})()</script>
 <style>
   :root{ --tinta:#1d1d1f; --suave:#5b5b63; --sangria:#6E0F1F; --fondo:#fff; --linea:#e6e3e3; }
-  @media (prefers-color-scheme: dark){ :root{ --tinta:#ececee; --suave:#a9a9b2; --sangria:#e2788a; --fondo:#121214; --linea:#2c2c30; } }
+  /* oscuro: sigue el tema elegido (data-tema, script de cabecera), no solo el del sistema */
+  :root[data-tema="oscuro"]{ --tinta:#ececee; --suave:#a9a9b2; --sangria:#e2788a; --fondo:#121214; --linea:#2c2c30; }
   *{ box-sizing:border-box; }
   body{ margin:0; background:var(--fondo); color:var(--tinta); font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
   main{ max-width:720px; margin:0 auto; padding:40px 16px 64px; }
