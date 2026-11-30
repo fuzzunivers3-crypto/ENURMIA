@@ -3,6 +3,10 @@
 # X-Frame-Options: nadie puede meter ENURMIA dentro de otra web (clickjacking).
 # Sin CSP todavia: la app usa scripts y onclick en linea; ponerla exige
 # reescribir eso antes.
+# Si se activa una CSP con script-src 'self', el script en linea del tema (en el
+# head de app.html, index.html y privacidad.html) necesita su propio
+# 'sha256-...' y ese hash cambia cada vez que el script cambia; sin el, el modo
+# oscuro cae a claro con un parpadeo.
 /*
   Strict-Transport-Security: max-age=31536000
   X-Frame-Options: SAMEORIGIN
